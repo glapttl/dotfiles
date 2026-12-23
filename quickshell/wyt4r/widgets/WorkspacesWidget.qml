@@ -8,7 +8,7 @@ Item {
     id: workspacesWidget
     property real shadowSize
     property color barColor
-    property var workspacesRef
+    property var niriRef
 
     width: workspacesContent.implicitWidth + 16 + shadowSize
     height: workspacesContent.implicitHeight + 8 + shadowSize
@@ -50,17 +50,16 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
 
                 Repeater {
-                    model: workspacesWidget.workspacesRef.names
+                    model: workspacesWidget.niriRef.workspaces
                     delegate: Rectangle {
                         id: model
-                        required property int index
-                        required property string modelData
+                        required property var modelData
 
-                        width: index === workspacesWidget.workspacesRef.current ? 32 : 11
+                        width: modelData.isFocused ? 32 : 11
                         height: 11
-                        color: index === workspacesWidget.workspacesRef.current ? "#ffffff" : "#000000"
+                        color: modelData.isFocused ? "#ffffff" : "#000000"
                         border.color: "#000000"
-                        border.width: index === workspacesWidget.workspacesRef.current ? 1 : 0
+                        border.width: modelData.isFocused ? 1 : 0
 
                         Behavior on width {
                             NumberAnimation {
@@ -72,7 +71,13 @@ Item {
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: workspacesWidget.workspacesRef.switchTo(model.index)
+                            onClicked: function (mouseEvent) {
+                                if (mouseEvent.button === Qt.LeftButton) {
+                                    workspacesWidget.niriRef.focusWorkspaceById(model.modelData.id);
+                                } else {
+                                    workspacesWidget.niriRef.closeWorkspaceById(model.modelData.id);
+                                }
+                            }
                         }
                     }
                 }

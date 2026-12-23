@@ -201,7 +201,7 @@ Item {
                         onClicked: {
                             noticePopup.text = "Shutdown?";
                             noticePopup.open = true;
-                            noticePopup.command = "systemctl poweroff";
+                            noticePopup.command = "poweroff";
                         }
                     }
                 }
@@ -269,7 +269,7 @@ Item {
                         onClicked: {
                             noticePopup.text = "Reboot?";
                             noticePopup.open = true;
-                            noticePopup.command = "systemctl reboot";
+                            noticePopup.command = "reboot";
                         }
                     }
                 }

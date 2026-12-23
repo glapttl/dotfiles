@@ -14,7 +14,10 @@ input {
 
     touchpad {}
 
-    mouse {}
+    mouse {
+      accel-speed 0.4
+      accel-profile "flat"
+    }
 
     trackpoint {}
 
@@ -68,7 +71,7 @@ hotkey-overlay {
 
 screenshot-path "~/Pictures/Screenshots/screenshot-%Y-%m-%d %H-%M-%S.png"
 spawn-sh-at-startup "~/.config/niri/scripts/wallpaper.sh"
-spawn-sh-at-startup "qs -c wutbar"
+spawn-sh-at-startup "qs -c wyt4r"
 
 animations {
     workspace-switch {
@@ -93,6 +96,11 @@ layer-rule {
 
 window-rule {
     match app-id=r#"firefox$"#
+    open-maximized true
+}
+
+window-rule {
+    match app-id=r#"Aseprite$"#
     open-maximized true
 }
 
@@ -132,12 +140,6 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"Spotify$"#
-    open-maximized true
-    open-on-workspace "b"
-}
-
-window-rule {
     match app-id=r#"kitty$"#
     open-maximized true
 }
@@ -154,9 +156,10 @@ window-rule {
 
 binds {
     Mod+Return hotkey-overlay-title="Open kitty" { spawn "kitty"; }
-    Mod+D hotkey-overlay-title="Run app selector" { spawn-sh "qs -c wutbar ipc call launcher toggle"; }
     Mod+B hotkey-overlay-title="Open firefox" { spawn "firefox"; }
-    Mod+Shift+O hotkey-overlay-title="Open discord" { spawn "discord"; }
+    Mod+X hotkey-overlay-title="Open blockbench" { spawn "/home/wetar/.local/share/bin/blockbench"; }
+    Mod+Z hotkey-overlay-title="Open aseprite" { spawn "/home/wetar/.local/share/bin/aseprite"; }
+    Mod+D hotkey-overlay-title="Open discord" { spawn "discord"; }
 
     Mod+F11 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.0"; }
     Mod+F10 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"; }

@@ -24,6 +24,7 @@ return {
           lua = { "stylua" },
           html = { "prettier" },
           css = { "prettier" },
+          astro = { "prettier" },
           ruby = { "rubocop" },
           javascript = { "prettier" },
           yaml = { "prettier" },
@@ -63,6 +64,8 @@ return {
           "html",
           "gopls",
           "ts_ls",
+          "astro",
+          "svelte"
         },
       })
     end,
@@ -84,6 +87,8 @@ return {
       vim.lsp.enable("eslint")
       vim.lsp.enable("ts_ls")
       vim.lsp.enable("cssls")
+      vim.lsp.enable("astro")
+      vim.lsp.enable("svelte")
       vim.lsp.config["emmet_language_server"] = {
         filetypes = { "html", "css", "php", "blade", "jsx", "javascript", "typescript" },
         init_options = {
@@ -122,9 +127,6 @@ return {
       vim.lsp.enable("arduino_language_server")
       vim.lsp.enable("html")
       vim.lsp.enable("clangd")
-      vim.lsp.enable("jdtls")
-      vim.lsp.enable("gradle_ls")
-      vim.lsp.enable("lemminx")
       vim.lsp.enable("jsonls")
       vim.lsp.enable("pylsp")
       vim.lsp.enable("rust_analyzer")

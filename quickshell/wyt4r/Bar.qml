@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import Quickshell
 import QtQuick
+import Niri
 
 PanelWindow {
     id: bar
@@ -10,6 +11,7 @@ PanelWindow {
 
     aboveWindows: false
     anchors.top: true
+    visible: !niri.overview.isOpen
     margins.top: 14
     implicitHeight: 32 + shadowSize
     implicitWidth: 1350 + shadowSize
@@ -36,6 +38,20 @@ PanelWindow {
         }
     }
 
+    Niri {
+        id: niri
+
+        Component.onCompleted: {
+            connect();
+            console.log("Niri props:", Object.keys(niri));
+        }
+
+        onConnected: console.log("Successfully connected to niri")
+        onErrorOccurred: function (error) {
+            console.error("Error occured when connecting to niri: ", error);
+        }
+    }
+
     SystemClock {
         id: clockSource
         precision: SystemClock.Minutes
@@ -56,7 +72,7 @@ PanelWindow {
         id: workspacesWidget
         barColor: bar.barColor
         shadowSize: bar.shadowSize
-        workspacesRef: Workspaces
+        niriRef: niri
 
         anchors.left: clockWidget.right
         anchors.verticalCenter: clockWidget.verticalCenter
