@@ -63,12 +63,7 @@ vim.keymap.set(
 	"<CMD>BufferLineMoveNext<CR>",
 	{ silent = true, desc = "Move current buffer to the next one" }
 )
-vim.keymap.set(
-	"n",
-	"<leader>bc",
-	"<CMD>BufferLinePickClose<CR>",
-	{ silent = true, desc = "Move current buffer to the next one" }
-)
+vim.keymap.set("n", "<leader>bc", "<CMD>BufferLinePickClose<CR>", { silent = true, desc = "Close selected buffer" })
 vim.keymap.set(
 	"n",
 	"<leader>bp",
