@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import Qt.labs.folderlistmodel
 import QtQuick
 import "../components"
+import "../overlays"
 
 Scope {
     id: wallpaperPicker
@@ -167,7 +168,7 @@ Scope {
                 shadowWidth: popupBg.width
                 shadowHeight: popupBg.height
                 barColor: popupBg.color
-                shadowColor: Qt.darker(wallpaperPicker.barColor, 1.5)
+                shadowColor: wallpaperPicker.barColor
             }
 
             Rectangle {

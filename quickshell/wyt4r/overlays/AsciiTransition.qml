@@ -115,7 +115,14 @@ PanelWindow {
         }
 
         ScriptAction {
-            script: fx.visible = false
+            script: {
+                fx.visible = false;
+
+                const name = fx.file.split("/").pop();
+                const folder = name.startsWith("asc-") ? "ascii/" : "normal/";
+
+                Quickshell.execDetached(["notify-send", "[WP] Wallpaper Picker", "Wallpaper changed to " + folder + name]);
+            }
         }
     }
 }

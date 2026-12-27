@@ -8,6 +8,7 @@ PanelWindow {
     id: bar
     property real shadowSize: 6
     property color barColor: "#ffffff"
+    property bool hidden: false
 
     aboveWindows: false
     anchors.top: true
@@ -56,17 +57,11 @@ PanelWindow {
         precision: SystemClock.Minutes
     }
 
-    WallpaperPicker {
-        id: wallpaperPicker
-        barColor: bar.barColor
-        shadowSize: bar.shadowSize
-    }
-
     Item {
         width: parent.width
         height: parent.height
-        y: wallpaperPicker.changing ? -height : 0
-        enabled: !wallpaperPicker.changing
+        y: bar.hidden ? -height : 0
+        enabled: !bar.hidden
         transform: Translate {
             NumberAnimation on y {
                 from: -30

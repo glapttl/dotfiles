@@ -11,5 +11,7 @@ WorkspacesWidget 1.0 widgets/WorkspacesWidget.qml
 CavaWidget 1.0 widgets/CavaWidget.qml
 SystemWidget 1.0 widgets/SystemWidget.qml
 PowerWidget 1.0 widgets/PowerWidget.qml
-WallpaperPicker 1.0 widgets/WallpaperPicker.qml
-AsciiTransition 1.0 widgets/AsciiTransition
+PowerPopup 1.0 popups/PowerPopup.qml
+WallpaperPicker 1.0 popups/WallpaperPicker.qml
+AsciiTransition 1.0 overlays/AsciiTransition.qml
+NotificationHandler 1.0 handlers/NotificationHandler.qml

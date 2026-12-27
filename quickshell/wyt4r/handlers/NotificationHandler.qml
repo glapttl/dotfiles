@@ -1,0 +1,172 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import Quickshell.Services.Notifications
+import "../components"
+
+Scope {
+    id: notification
+    property real shadowSize
+    property color barColor
+    property real cardWidth: 420
+    property real topMargin: 8
+    property real rightMargin: 14
+
+    NotificationServer {
+        id: notificationServer
+        bodySupported: true
+        onNotification: notif => notif.tracked = true
+    }
+
+    PanelWindow {
+        id: notificationWidget
+        anchors.top: true
+        anchors.right: true
+        exclusiveZone: 0
+        color: "transparent"
+        implicitWidth: notification.cardWidth + notification.shadowSize + notification.rightMargin
+        implicitHeight: Math.max(1, list.implicitHeight + notification.topMargin)
+        visible: notificationServer.trackedNotifications.values.length > 0
+        mask: Region {
+            item: list
+        }
+
+        Column {
+            id: list
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.topMargin: notification.topMargin
+            anchors.rightMargin: notification.rightMargin
+            spacing: 8
+
+            Repeater {
+                model: notificationServer.trackedNotifications
+                delegate: Item {
+                    id: card
+                    required property Notification modelData
+                    property bool closedByUser: false
+
+                    function close(byUser) {
+                        if (slideOut.running) {
+                            return;
+                        }
+
+                        closedByUser = byUser;
+                        slideIn.stop();
+                        slideOut.start();
+                    }
+
+                    width: notification.cardWidth + notification.shadowSize
+                    height: notificationBg.height + notification.shadowSize
+                    transform: Translate {
+                        id: slide
+                    }
+
+                    NumberAnimation {
+                        id: slideIn
+                        target: slide
+                        property: "x"
+                        from: card.width + 20
+                        to: 0
+                        duration: 250
+                        easing.type: Easing.OutCubic
+                        running: true
+                    }
+
+                    NumberAnimation {
+                        id: slideOut
+                        target: slide
+                        property: "x"
+                        to: card.width + 20
+                        duration: 250
+                        easing.type: Easing.InCubic
+                        onFinished: card.closedByUser ? card.modelData.dismiss() : card.modelData.expire()
+                    }
+
+                    BarShadow {
+                        shadowOffsetX: notification.shadowSize
+                        shadowOffsetY: notification.shadowSize
+                        shadowWidth: notificationBg.width
+                        shadowHeight: notificationBg.height
+                        barColor: notification.barColor
+                    }
+
+                    Rectangle {
+                        id: notificationBg
+                        width: notification.cardWidth
+                        height: notificationText.implicitHeight + 24
+                        color: "#ffffff"
+
+                        Column {
+                            id: notificationText
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.rightMargin: 12
+                            anchors.topMargin: 12
+                            width: parent.width - 24
+                            spacing: 10
+
+                            Text {
+                                id: title
+                                width: parent.width
+                                text: card.modelData.summary
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: 14
+                                font.weight: 900
+                            }
+
+                            Item {
+                                width: parent.width
+                                height: titleContainer.height + notification.shadowSize
+
+                                BarShadow {
+                                    shadowOffsetX: notification.shadowSize
+                                    shadowOffsetY: notification.shadowSize
+                                    shadowWidth: titleContainer.width
+                                    shadowHeight: titleContainer.height
+                                    barColor: notification.barColor
+                                }
+
+                                Rectangle {
+                                    id: titleContainer
+                                    width: parent.width - notification.shadowSize
+                                    height: summary.implicitHeight + 24
+                                    color: "#dddddd"
+
+                                    Text {
+                                        id: summary
+                                        anchors.centerIn: parent
+                                        width: parent.width - 24
+                                        text: card.modelData.body
+                                        textFormat: Text.PlainText
+                                        wrapMode: Text.Wrap
+                                        maximumLineCount: 3
+                                        elide: Text.ElideRight
+                                        font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: 12
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        id: notificationMouseArea
+                        anchors.fill: notificationBg
+                        hoverEnabled: true
+                        onClicked: card.close(true)
+                    }
+
+                    Timer {
+                        interval: 3000
+                        running: !notificationMouseArea.containsMouse
+                        onTriggered: card.close(false)
+                    }
+                }
+            }
+        }
+    }
+}
