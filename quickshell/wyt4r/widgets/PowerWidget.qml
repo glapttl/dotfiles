@@ -70,12 +70,20 @@ Item {
         }
     }
 
+    Timer {
+        interval: 3000
+        running: powerPopup.open && !powerMouseArea.containsMouse && !popupContentHover.hovered
+        onTriggered: powerPopup.open = false
+    }
+
     MouseArea {
         id: powerMouseArea
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: powerPopup.open = !powerPopup.open
+        onClicked: {
+            powerPopup.open = !powerPopup.open;
+        }
         onEntered: {
             powerShadow.barColor = Qt.darker(powerWidget.barColor, 1.2);
             powerBg.color = Qt.darker(powerWidget.barColor, 1.2);
@@ -100,9 +108,11 @@ Item {
         color: "transparent"
         onOpenChanged: {
             if (open) {
+                popupClose.stop();
                 visible = true;
                 popupOpen.start();
             } else {
+                popupOpen.stop();
                 popupClose.start();
             }
         }
@@ -121,6 +131,10 @@ Item {
                 barColor: powerWidget.barColor
                 width: popupBg.width
                 height: popupBg.height
+            }
+
+            HoverHandler {
+                id: popupContentHover
             }
 
             Rectangle {
@@ -199,7 +213,7 @@ Item {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            noticePopup.text = "Shutdown?";
+                            noticePopup.text = "Shutdown now?";
                             noticePopup.open = true;
                             noticePopup.command = "poweroff";
                         }
@@ -267,7 +281,7 @@ Item {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            noticePopup.text = "Reboot?";
+                            noticePopup.text = "Reboot now?";
                             noticePopup.open = true;
                             noticePopup.command = "reboot";
                         }
@@ -335,7 +349,7 @@ Item {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            noticePopup.text = "Exit?";
+                            noticePopup.text = "Exit now?";
                             noticePopup.open = true;
                             noticePopup.command = "openbox --exit";
                         }

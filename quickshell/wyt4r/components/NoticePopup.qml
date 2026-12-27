@@ -23,11 +23,19 @@ PopupWindow {
     color: "transparent"
     onOpenChanged: {
         if (open) {
+            popupClose.stop();
             visible = true;
             popupOpen.start();
         } else {
+            popupOpen.stop();
             popupClose.start();
         }
+    }
+
+    Timer {
+        interval: 3000
+        running: noticePopup.open && !popupContentHover.hovered
+        onTriggered: noticePopup.open = false
     }
 
     Item {
@@ -36,6 +44,10 @@ PopupWindow {
         transformOrigin: Item.Top
         scale: 0.85
         y: -10
+
+        HoverHandler {
+            id: popupContentHover
+        }
 
         BarShadow {
             id: popupShadow
@@ -59,7 +71,7 @@ PopupWindow {
             anchors.top: popupBg.top
             anchors.topMargin: 16
             anchors.leftMargin: 16
-            spacing: 18
+            spacing: 20
 
             Row {
                 spacing: 8
@@ -154,7 +166,10 @@ PopupWindow {
                         id: agreedMouseArea
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Quickshell.execDetached(["sh", "-c", noticePopup.command])
+                        onClicked: {
+                            Quickshell.execDetached(["sh", "-c", noticePopup.command]);
+                            noticePopup.open = false;
+                        }
                     }
                 }
 

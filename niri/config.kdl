@@ -157,9 +157,8 @@ window-rule {
 binds {
     Mod+Return hotkey-overlay-title="Open kitty" { spawn "kitty"; }
     Mod+B hotkey-overlay-title="Open firefox" { spawn "firefox"; }
-    Mod+X hotkey-overlay-title="Open blockbench" { spawn "/home/wetar/.local/share/bin/blockbench"; }
-    Mod+Z hotkey-overlay-title="Open aseprite" { spawn "/home/wetar/.local/share/bin/aseprite"; }
     Mod+D hotkey-overlay-title="Open discord" { spawn "discord"; }
+    Mod+Shift+W hotkey-overlay-title="Open wallpaper picker" { spawn "qs" "-c" "wyt4r" "ipc" "call" "picker" "toggle"; }
 
     Mod+F3 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.0"; }
     Mod+F2 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"; }

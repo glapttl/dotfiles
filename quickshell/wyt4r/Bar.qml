@@ -43,7 +43,6 @@ PanelWindow {
 
         Component.onCompleted: {
             connect();
-            console.log("Niri props:", Object.keys(niri));
         }
 
         onConnected: console.log("Successfully connected to niri")
@@ -57,60 +56,88 @@ PanelWindow {
         precision: SystemClock.Minutes
     }
 
-    ClockWidget {
-        id: clockWidget
+    WallpaperPicker {
+        id: wallpaperPicker
         barColor: bar.barColor
         shadowSize: bar.shadowSize
-        clockRef: clockSource
-
-        anchors.left: parent.left
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: 10
     }
 
-    WorkspacesWidget {
-        id: workspacesWidget
-        barColor: bar.barColor
-        shadowSize: bar.shadowSize
-        niriRef: niri
+    Item {
+        width: parent.width
+        height: parent.height
+        y: wallpaperPicker.changing ? -height : 0
+        enabled: !wallpaperPicker.changing
+        transform: Translate {
+            NumberAnimation on y {
+                from: -30
+                to: 0
+                duration: 250
+                easing.type: Easing.OutCubic
+            }
+        }
 
-        anchors.left: clockWidget.right
-        anchors.verticalCenter: clockWidget.verticalCenter
-        anchors.leftMargin: 6
-    }
+        Behavior on y {
+            NumberAnimation {
+                duration: 200
+                easing.type: Easing.OutCubic
+            }
+        }
 
-    CavaWidget {
-        id: cavaWidget
-        barColor: bar.barColor
-        shadowSize: bar.shadowSize
-        cavaRef: Cava
+        ClockWidget {
+            id: clockWidget
+            barColor: bar.barColor
+            shadowSize: bar.shadowSize
+            clockRef: clockSource
 
-        anchors.right: systemWidget.left
-        anchors.verticalCenter: workspacesWidget.verticalCenter
-        anchors.rightMargin: 6
-    }
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: 10
+        }
 
-    SystemWidget {
-        id: systemWidget
-        barColor: bar.barColor
-        shadowSize: bar.shadowSize
-        volumeRef: Volume
-        batteryRef: Power
-        brightnessRef: Brightness
-        networkRef: Network
+        WorkspacesWidget {
+            id: workspacesWidget
+            barColor: bar.barColor
+            shadowSize: bar.shadowSize
+            niriRef: niri
 
-        anchors.right: powerWidget.left
-        anchors.verticalCenter: powerWidget.verticalCenter
-        anchors.rightMargin: 6
-    }
+            anchors.left: clockWidget.right
+            anchors.verticalCenter: clockWidget.verticalCenter
+            anchors.leftMargin: 6
+        }
 
-    PowerWidget {
-        id: powerWidget
-        barColor: bar.barColor
-        shadowSize: bar.shadowSize
+        CavaWidget {
+            id: cavaWidget
+            barColor: bar.barColor
+            shadowSize: bar.shadowSize
+            cavaRef: Cava
 
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.rightMargin: 10
+            anchors.right: systemWidget.left
+            anchors.verticalCenter: workspacesWidget.verticalCenter
+            anchors.rightMargin: 6
+        }
+
+        SystemWidget {
+            id: systemWidget
+            barColor: bar.barColor
+            shadowSize: bar.shadowSize
+            volumeRef: Volume
+            batteryRef: Power
+            brightnessRef: Brightness
+            networkRef: Network
+
+            anchors.right: powerWidget.left
+            anchors.verticalCenter: powerWidget.verticalCenter
+            anchors.rightMargin: 6
+        }
+
+        PowerWidget {
+            id: powerWidget
+            barColor: bar.barColor
+            shadowSize: bar.shadowSize
+
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.rightMargin: 10
+        }
     }
 }
