@@ -121,7 +121,7 @@ PanelWindow {
                 const name = fx.file.split("/").pop();
                 const folder = name.startsWith("asc-") ? "ascii/" : "normal/";
 
-                Quickshell.execDetached(["notify-send", "[WP] Wallpaper Picker", "Wallpaper changed to " + folder + name]);
+                Quickshell.execDetached(["notify-send", "Wallpaper Picker", "Wallpaper changed to " + folder + name]);
             }
         }
     }
