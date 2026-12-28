@@ -8,7 +8,6 @@ PanelWindow {
     id: bar
     property real shadowSize: 6
     property color barColor: "#ffffff"
-    property bool hidden: false
 
     aboveWindows: false
     anchors.top: true
@@ -58,22 +57,14 @@ PanelWindow {
     }
 
     Item {
+        id: content
         width: parent.width
         height: parent.height
-        y: bar.hidden ? -height : 0
-        enabled: !bar.hidden
         transform: Translate {
             NumberAnimation on y {
-                from: -30
+                from: -50
                 to: 0
-                duration: 250
-                easing.type: Easing.OutCubic
-            }
-        }
-
-        Behavior on y {
-            NumberAnimation {
-                duration: 200
+                duration: 500
                 easing.type: Easing.OutCubic
             }
         }

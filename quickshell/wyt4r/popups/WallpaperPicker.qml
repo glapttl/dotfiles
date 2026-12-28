@@ -15,17 +15,65 @@ Scope {
     property color barColor
     component Tab: Rectangle {
         id: tab
+        property alias cursorShape: tabMouseArea.cursorShape
         property string label
         property bool selected
+        property real shadowOffset: tabMouseArea.pressed ? 2 : 4
+        property real bgOffset: tabMouseArea.pressed ? 2 : 0
         signal clicked
 
-        width: tabText.implicitWidth + 16
-        height: 24
-        color: selected ? "#000000" : "#dddddd"
+        width: tabText.implicitWidth + 16 + wallpaperPicker.shadowSize
+        height: 24 + wallpaperPicker.shadowSize
+        color: "transparent"
+
+        BarShadow {
+            shadowOffsetX: tab.shadowOffset
+            shadowOffsetY: tab.shadowOffset
+            shadowWidth: tabBg.width
+            shadowHeight: tabBg.height
+            barColor: tabBg.color
+
+            Behavior on shadowOffsetX {
+                NumberAnimation {
+                    duration: 80
+                    easing.type: Easing.OutQuad
+                }
+            }
+
+            Behavior on shadowOffsetY {
+                NumberAnimation {
+                    duration: 80
+                    easing.type: Easing.OutQuad
+                }
+            }
+        }
+
+        Rectangle {
+            id: tabBg
+            x: tab.bgOffset
+            y: tab.bgOffset
+            width: tab.width - wallpaperPicker.shadowSize
+            height: tab.height - wallpaperPicker.shadowSize
+            color: tab.selected ? "#000000" : "#dddddd"
+
+            Behavior on x {
+                NumberAnimation {
+                    duration: 80
+                    easing.type: Easing.OutQuad
+                }
+            }
+
+            Behavior on y {
+                NumberAnimation {
+                    duration: 80
+                    easing.type: Easing.OutQuad
+                }
+            }
+        }
 
         Text {
             id: tabText
-            anchors.centerIn: parent
+            anchors.centerIn: tabBg
             text: tab.label
             color: tab.selected ? "#ffffff" : "#000000"
             font.family: "JetBrainsMono Nerd Font"
@@ -34,7 +82,8 @@ Scope {
         }
 
         MouseArea {
-            anchors.fill: parent
+            id: tabMouseArea
+            anchors.fill: tabBg
             cursorShape: Qt.PointingHandCursor
             onClicked: tab.clicked()
         }
@@ -163,8 +212,8 @@ Scope {
             }
 
             BarShadow {
-                shadowOffsetX: 4
-                shadowOffsetY: 4
+                shadowOffsetX: wallpaperPicker.shadowSize
+                shadowOffsetY: wallpaperPicker.shadowSize
                 shadowWidth: popupBg.width
                 shadowHeight: popupBg.height
                 barColor: popupBg.color
@@ -198,17 +247,63 @@ Scope {
             }
 
             Rectangle {
+                id: filter
                 anchors.right: total.left
                 anchors.top: popupBg.top
                 anchors.topMargin: 10
                 anchors.rightMargin: 10
-                width: gifText.implicitWidth + 16
-                height: 24
-                color: popup.animated ? "#000000" : "#dddddd"
+                width: gifText.implicitWidth + 16 + wallpaperPicker.shadowSize
+                height: 24 + wallpaperPicker.shadowSize
+                color: "transparent"
+
+                BarShadow {
+                    shadowOffsetX: filterMouseArea.pressed ? 2 : 4
+                    shadowOffsetY: filterMouseArea.pressed ? 2 : 4
+                    shadowWidth: filterBg.width
+                    shadowHeight: filterBg.height
+                    barColor: filterBg.color
+
+                    Behavior on shadowOffsetX {
+                        NumberAnimation {
+                            duration: 80
+                            easing.type: Easing.OutQuad
+                        }
+                    }
+
+                    Behavior on shadowOffsetY {
+                        NumberAnimation {
+                            duration: 80
+                            easing.type: Easing.OutQuad
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: filterBg
+                    x: filterMouseArea.pressed ? 2 : 0
+                    y: filterMouseArea.pressed ? 2 : 0
+                    width: filter.width - wallpaperPicker.shadowSize
+                    height: filter.height - wallpaperPicker.shadowSize
+                    color: popup.animated ? "#000000" : "#dddddd"
+
+                    Behavior on x {
+                        NumberAnimation {
+                            duration: 80
+                            easing.type: Easing.OutQuad
+                        }
+                    }
+
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: 80
+                            easing.type: Easing.OutQuad
+                        }
+                    }
+                }
 
                 Text {
                     id: gifText
-                    anchors.centerIn: parent
+                    anchors.centerIn: filterBg
                     text: "animated"
                     color: popup.animated ? "#ffffff" : "#000000"
                     font.family: "JetBrainsMono Nerd Font"
@@ -217,7 +312,8 @@ Scope {
                 }
 
                 MouseArea {
-                    anchors.fill: parent
+                    id: filterMouseArea
+                    anchors.fill: filterBg
                     cursorShape: Qt.PointingHandCursor
                     onClicked: popup.animated = !popup.animated
                 }
@@ -230,6 +326,9 @@ Scope {
                 anchors.topMargin: 10
                 anchors.rightMargin: 10
                 label: images.count + " image" + (images.count > 1 ? "s" : "")
+                shadowOffset: 4
+                bgOffset: 0
+                cursorShape: Qt.ArrowCursor
             }
 
             Text {
@@ -305,7 +404,7 @@ Scope {
 
                     Behavior on lift {
                         NumberAnimation {
-                            duration: 120
+                            duration: 140
                         }
                     }
 

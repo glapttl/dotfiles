@@ -26,6 +26,7 @@ Item {
                 easing.type: Easing.OutQuad
             }
         }
+
         Behavior on shadowOffsetY {
             NumberAnimation {
                 duration: 80
@@ -48,6 +49,7 @@ Item {
                 easing.type: Easing.OutQuad
             }
         }
+
         Behavior on y {
             NumberAnimation {
                 duration: 80

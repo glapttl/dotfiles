@@ -7,7 +7,6 @@ ShellRoot {
 
     Bar {
         id: mainBar
-        hidden: wallpaperPicker.changing
         screen: Quickshell.screens[0]
     }
 
