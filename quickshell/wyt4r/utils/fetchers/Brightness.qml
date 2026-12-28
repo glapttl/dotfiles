@@ -5,7 +5,7 @@ import Quickshell.Io
 import QtQuick
 
 Singleton {
-    id: root
+    id: brightness
     property int level: 0
 
     function refresh() {
@@ -16,7 +16,7 @@ Singleton {
         id: get
         command: ["bash", "-c", "brightnessctl -m | cut -d, -f4 | tr -d '%'"]
         stdout: SplitParser {
-            onRead: data => root.level = parseInt(data.trim())
+            onRead: data => brightness.level = parseInt(data.trim())
         }
     }
 
@@ -25,7 +25,7 @@ Singleton {
         command: ["udevadm", "monitor", "--udev", "--subsystem-match=backlight"]
         running: true
         stdout: SplitParser {
-            onRead: data => root.refresh()
+            onRead: data => brightness.refresh()
         }
     }
 

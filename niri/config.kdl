@@ -159,6 +159,7 @@ binds {
     Mod+B hotkey-overlay-title="Open firefox" { spawn "firefox"; }
     Mod+D hotkey-overlay-title="Open discord" { spawn "discord"; }
     Mod+Shift+W hotkey-overlay-title="Open wallpaper picker" { spawn "qs" "-c" "wyt4r" "ipc" "call" "picker" "toggle"; }
+    Mod+Shift+S hotkey-overlay-title="Open wallpaper picker" { spawn "qs" "-c" "wyt4r" "ipc" "call" "lock" "start"; }
 
     Mod+F3 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.0"; }
     Mod+F2 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"; }

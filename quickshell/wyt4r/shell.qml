@@ -21,4 +21,9 @@ ShellRoot {
         barColor: "#ffffff"
         shadowSize: 6
     }
+
+    LockScreen {
+        barColor: "#ffffff"
+        mprisRef: Mpris
+    }
 }

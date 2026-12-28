@@ -3,6 +3,7 @@ singleton Brightness 1.0 utils/fetchers/Brightness.qml
 singleton Power 1.0 utils/fetchers/Power.qml
 singleton Network 1.0 utils/fetchers/Network.qml
 singleton Cava 1.0 utils/fetchers/Cava.qml
+singleton Mpris 1.0 utils/fetchers/Mpris.qml
 
 Bar 1.0 Bar.qml
 BarShadow 1.0 components/BarShadow.qml
@@ -14,4 +15,5 @@ PowerWidget 1.0 widgets/PowerWidget.qml
 PowerPopup 1.0 popups/PowerPopup.qml
 WallpaperPicker 1.0 popups/WallpaperPicker.qml
 AsciiTransition 1.0 overlays/AsciiTransition.qml
+LockScreen 1.0 overlays/LockScreen.qml
 NotificationHandler 1.0 handlers/NotificationHandler.qml

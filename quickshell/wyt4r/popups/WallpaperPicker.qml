@@ -391,10 +391,8 @@ Scope {
                     property string transition: fileName.startsWith("asc-") ? "grow" : "outer"
                     property real lift: imageMouseArea.containsMouse || (popup.keyboardActive && cell.ListView.isCurrentItem) ? 8 : 4
                     function apply() {
-                        const save = "sed -i '/^awww img /d' \"$1\" && printf 'awww img \"%s\" --transition-fps 60 --transition-type %s --transition-pos center --transition-duration 1\\n' \"$2\" \"$3\" >> \"$1\"";
-
                         popup.keyboardActive = true;
-                        Quickshell.execDetached(["sh", "-c", save, "sh", Quickshell.env("HOME") + "/.config/niri/scripts/wallpaper.sh", cell.filePath, cell.transition]);
+                        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" > \"$HOME/.cache/wallpaper\"", "sh", cell.filePath]);
                         asciiFx.start(cell.filePath);
                         popup.open = false;
                     }

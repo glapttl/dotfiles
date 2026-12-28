@@ -16,7 +16,7 @@ Item {
         id: powerShadow
         shadowOffsetX: powerMouseArea.pressed ? 2 : 4
         shadowOffsetY: powerMouseArea.pressed ? 2 : 4
-        barColor: powerWidget.barColor
+        barColor: powerMouseArea.containsMouse ? Qt.darker(powerWidget.barColor, 1.2) : powerWidget.barColor
         width: powerBg.width
         height: powerBg.height
 
@@ -41,7 +41,7 @@ Item {
         y: powerMouseArea.pressed ? 2 : 0
         width: parent.width - powerWidget.shadowSize
         height: parent.height - powerWidget.shadowSize
-        color: powerWidget.barColor
+        color: powerMouseArea.containsMouse ? Qt.darker(powerWidget.barColor, 1.2) : powerWidget.barColor
 
         Behavior on x {
             NumberAnimation {
@@ -82,17 +82,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            powerPopup.open = !powerPopup.open;
-        }
-        onEntered: {
-            powerShadow.barColor = Qt.darker(powerWidget.barColor, 1.2);
-            powerBg.color = Qt.darker(powerWidget.barColor, 1.2);
-        }
-        onExited: {
-            powerShadow.barColor = powerWidget.barColor;
-            powerBg.color = powerWidget.barColor;
-        }
+        onClicked: powerPopup.open = !powerPopup.open
     }
 
     PowerPopup {

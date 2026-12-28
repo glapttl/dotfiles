@@ -127,17 +127,18 @@ Scope {
                                     shadowOffsetY: notification.shadowSize
                                     shadowWidth: titleContainer.width
                                     shadowHeight: titleContainer.height
-                                    barColor: notification.barColor
+                                    barColor: titleContainer.color
                                 }
 
                                 Rectangle {
                                     id: titleContainer
                                     width: parent.width - notification.shadowSize
                                     height: summary.implicitHeight + 24
-                                    color: "#dddddd"
+                                    color: "#000000"
 
                                     Text {
                                         id: summary
+                                        color: "#ffffff"
                                         anchors.centerIn: parent
                                         width: parent.width - 24
                                         text: card.modelData.body
@@ -146,7 +147,7 @@ Scope {
                                         maximumLineCount: 3
                                         elide: Text.ElideRight
                                         font.family: "JetBrainsMono Nerd Font"
-                                        font.pixelSize: 12
+                                        font.pixelSize: 14
                                     }
                                 }
                             }

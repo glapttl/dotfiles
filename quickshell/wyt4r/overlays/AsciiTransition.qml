@@ -4,26 +4,26 @@ import Quickshell.Io
 import Quickshell.Wayland
 
 PanelWindow {
-    id: fx
+    id: asciiTransition
+    property bool redraw: false
     property string file
 
-    anchors {
-        top: true
-        bottom: true
-        left: true
-        right: true
-    }
+    anchors.top: true
+    anchors.bottom: true
+    anchors.left: true
+    anchors.right: true
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Background
     mask: Region {}
     color: "transparent"
     visible: false
 
-    function start(path) {
+    function start(path, draw = false) {
         if (visible) {
             return;
         }
 
+        redraw = draw;
         file = path;
         effect.fill = 0;
         effect.reveal = 0;
@@ -31,12 +31,24 @@ PanelWindow {
         fillAnim.start();
     }
 
+    Process {
+        running: true
+        command: ["sh", "-c", "m=\"$XDG_RUNTIME_DIR/wallpaper-shown.${NIRI_SOCKET##*/}\"; [ -e \"$m\" ] && exit; rm -f \"$XDG_RUNTIME_DIR\"/wallpaper-shown*; touch \"$m\"; cat \"$HOME/.cache/wallpaper\" 2>/dev/null || echo \"$HOME/Pictures/Wallpapers/ascii/asc-girl.png\""]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim()) {
+                    asciiTransition.start(text.trim(), true);
+                }
+            }
+        }
+    }
+
     AnimatedImage {
         id: anim
         anchors.fill: parent
-        source: fx.file ? "file://" + fx.file : ""
+        source: asciiTransition.file ? "file://" + asciiTransition.file : ""
         fillMode: Image.PreserveAspectCrop
-        playing: fx.visible
+        playing: asciiTransition.visible
     }
 
     Row {
@@ -90,7 +102,7 @@ PanelWindow {
         to: 1
         duration: 2350
         onFinished: {
-            setter.command = ["awww", "img", fx.file, "--transition-type", "none"];
+            setter.command = ["sh", "-c", "until awww query >/dev/null 2>&1; do sleep 0.1; done; awww img \"$1\" --transition-type none", "sh", asciiTransition.file];
             setter.running = true;
         }
     }
@@ -116,12 +128,13 @@ PanelWindow {
 
         ScriptAction {
             script: {
-                fx.visible = false;
+                asciiTransition.visible = false;
 
-                const name = fx.file.split("/").pop();
+                const name = asciiTransition.file.split("/").pop();
                 const folder = name.startsWith("asc-") ? "ascii/" : "normal/";
+                const animated = name.endsWith(".gif") ? "[animated]" : "";
 
-                Quickshell.execDetached(["notify-send", "Wallpaper Picker", "Wallpaper changed to " + folder + name]);
+                !redraw && Quickshell.execDetached(["notify-send", "Wallpaper Picker " + animated, "Changed to " + folder + name]);
             }
         }
     }

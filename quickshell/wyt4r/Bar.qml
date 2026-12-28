@@ -18,23 +18,38 @@ PanelWindow {
     color: "transparent"
     mask: Region {
         Region {
-            item: clockWidget
+            x: clockWidget.x
+            y: clockWidget.y
+            width: clockWidget.width
+            height: clockWidget.height
         }
 
         Region {
-            item: workspacesWidget
+            x: workspacesWidget.x
+            y: workspacesWidget.y
+            width: workspacesWidget.width
+            height: workspacesWidget.height
         }
 
         Region {
-            item: cavaWidget
+            x: cavaWidget.x
+            y: cavaWidget.y
+            width: cavaWidget.width
+            height: cavaWidget.height
         }
 
         Region {
-            item: systemWidget
+            x: systemWidget.x
+            y: systemWidget.y
+            width: systemWidget.width
+            height: systemWidget.height
         }
 
         Region {
-            item: powerWidget
+            x: powerWidget.x
+            y: powerWidget.y
+            width: powerWidget.width
+            height: powerWidget.height
         }
     }
 

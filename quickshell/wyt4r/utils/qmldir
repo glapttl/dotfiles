@@ -4,3 +4,4 @@ singleton Brightness 1.0 fetchers/Brightness.qml
 singleton Power 1.0 fetchers/Power.qml
 singleton Network 1.0 fetchers/Network.qml
 singleton Cava 1.0 fetchers/Cava.qml
+singleton Mpris 1.0 fetchers/Mpris.qml

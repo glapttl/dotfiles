@@ -48,6 +48,10 @@ Scope {
             scale: 0.85
             y: -10
 
+            HoverHandler {
+                id: popupContentHover
+            }
+
             BarShadow {
                 id: popupShadow
                 shadowOffsetX: 4
@@ -55,10 +59,6 @@ Scope {
                 barColor: powerPopup.barColor
                 width: popupBg.width
                 height: popupBg.height
-            }
-
-            HoverHandler {
-                id: popupContentHover
             }
 
             Rectangle {

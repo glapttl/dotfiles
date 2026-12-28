@@ -1,1 +1,3 @@
 AsciiTransition 1.0 AsciiTransition.qml
+LockScreen 1.0 LockScreen.qml
+LockScreenOverlay 1.0 LockScreenOverlay.qml

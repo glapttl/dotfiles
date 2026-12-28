@@ -5,7 +5,7 @@ import Quickshell.Io
 import QtQuick
 
 Singleton {
-    id: root
+    id: cava
     property var bars: []
     property int barCount: 8
 
@@ -24,7 +24,7 @@ Singleton {
                 const values = line.trim().split(";").filter(data => data.length > 0).map(Number);
 
                 if (values.length > 0) {
-                    root.bars = values;
+                    cava.bars = values;
                 }
             }
         }
