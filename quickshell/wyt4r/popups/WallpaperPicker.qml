@@ -168,7 +168,6 @@ Scope {
                 shadowWidth: popupBg.width
                 shadowHeight: popupBg.height
                 barColor: popupBg.color
-                shadowColor: wallpaperPicker.barColor
             }
 
             Rectangle {
