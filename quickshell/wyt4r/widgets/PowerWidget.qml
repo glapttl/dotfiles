@@ -9,16 +9,18 @@ Item {
     property real shadowSize
     property color barColor
 
-    width: 40 + powerWidget.shadowSize
-    height: powerContent.implicitHeight + 8 + powerWidget.shadowSize
+    width: 40 + shadowSize
+    height: 32 + shadowSize
 
     BarShadow {
         id: powerShadow
-        shadowOffsetX: powerMouseArea.pressed ? 2 : 4
-        shadowOffsetY: powerMouseArea.pressed ? 2 : 4
+        shadowOffsetX: powerMouseArea.pressed ? 4 : 6
+        shadowOffsetY: powerMouseArea.pressed ? 4 : 6
         barColor: powerMouseArea.containsMouse ? Qt.darker(powerWidget.barColor, 1.2) : powerWidget.barColor
         width: powerBg.width
         height: powerBg.height
+        border.width: 2
+        border.color: "#000000"
 
         Behavior on shadowOffsetX {
             NumberAnimation {
@@ -42,6 +44,8 @@ Item {
         width: parent.width - powerWidget.shadowSize
         height: parent.height - powerWidget.shadowSize
         color: powerMouseArea.containsMouse ? Qt.darker(powerWidget.barColor, 1.2) : powerWidget.barColor
+        border.width: 2
+        border.color: "#000000"
 
         Behavior on x {
             NumberAnimation {
@@ -65,7 +69,7 @@ Item {
         Text {
             text: "󰐥"
             color: "#000000"
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: "Monocraft"
             font.pixelSize: 20
             font.weight: 900
         }

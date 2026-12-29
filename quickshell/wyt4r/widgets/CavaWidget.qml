@@ -10,16 +10,18 @@ Item {
     property color barColor
     property var cavaRef
 
-    width: cavaContent.implicitWidth + 16 + cavaWidget.shadowSize
-    height: cavaContent.implicitHeight + 8 + cavaWidget.shadowSize
+    width: cavaContent.implicitWidth + 16 + shadowSize
+    height: cavaContent.implicitHeight + 16 + shadowSize
 
     BarShadow {
         id: cavaShadow
-        shadowOffsetX: 4
-        shadowOffsetY: 4
+        shadowOffsetX: cavaWidget.shadowSize
+        shadowOffsetY: cavaWidget.shadowSize
         barColor: cavaWidget.barColor
         width: cavaBg.width
         height: cavaBg.height
+        border.width: 2
+        border.color: "#000000"
     }
 
     Rectangle {
@@ -27,6 +29,8 @@ Item {
         width: parent.width - cavaWidget.shadowSize
         height: parent.height - cavaWidget.shadowSize
         color: cavaWidget.barColor
+        border.width: 2
+        border.color: "#000000"
     }
 
     RowLayout {
@@ -40,7 +44,7 @@ Item {
             Text {
                 text: "["
                 color: "#000000"
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: "Monocraft"
                 font.pixelSize: 16
                 font.weight: 900
             }
@@ -60,7 +64,7 @@ Item {
             Text {
                 text: "]"
                 color: "#000000"
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: "Monocraft"
                 font.pixelSize: 16
                 font.weight: 900
             }

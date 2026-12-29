@@ -5,28 +5,18 @@ import Quickshell.Io
 Item {
     id: lockScreenOverlay
     readonly property string file: wallpaper.text().trim() || Quickshell.env("HOME") + "/Pictures/Wallpapers/ascii/asc-girl.png"
-    readonly property bool bright: {
-        const list = quantizer.colors;
-
-        if (!list || list.length === 0) {
-            return false;
-        }
-
-        let totalLuminance = 0;
-
-        for (let i = 0; i < list.length; i++) {
-            const c = list[i];
-
-            totalLuminance += (0.2126 * c.r) + (0.7152 * c.g) + (0.0722 * c.b);
-        }
-
-        return (totalLuminance / list.length) > 0.55;
-    }
+    property alias underlay: underlayItem.data
+    property int failures: 0
     property bool filled: false
     property bool done: false
     property bool leaving: false
     signal leave
 
+    onFailuresChanged: {
+        if (failures > 0) {
+            tearing.restart();
+        }
+    }
     onLeavingChanged: {
         if (!leaving) {
             return;
@@ -38,13 +28,6 @@ Item {
         effect.reveal = true;
         effect.fill = true;
         outro.start();
-    }
-
-    ColorQuantizer {
-        id: quantizer
-        source: "file://" + lockScreenOverlay.file
-        depth: 2
-        rescaleSize: 64
     }
 
     FileView {
@@ -92,16 +75,48 @@ Item {
         hideSource: !lockScreenOverlay.filled
     }
 
+    Item {
+        id: underlayItem
+        anchors.fill: parent
+    }
+
     ShaderEffect {
         id: effect
         property var source: frames
         property var glyphs: glyphSource
+        property real glitch: 0
         property real fill: 0
         property real reveal: 0
         property size grid: Qt.size(width / 10, height / 16)
 
         anchors.fill: parent
         fragmentShader: Qt.resolvedUrl("../shaders/ascii.frag.qsb")
+    }
+
+    SequentialAnimation {
+        id: tearing
+
+        ScriptAction {
+            script: {
+                effect.reveal = 0;
+                effect.visible = true;
+            }
+        }
+
+        NumberAnimation {
+            target: effect
+            property: "glitch"
+            from: 1
+            to: 0
+            duration: 350
+        }
+
+        ScriptAction {
+            script: {
+                effect.reveal = 1;
+                effect.visible = false;
+            }
+        }
     }
 
     SequentialAnimation {

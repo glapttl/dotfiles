@@ -7,6 +7,9 @@ singleton Mpris 1.0 utils/fetchers/Mpris.qml
 
 Bar 1.0 Bar.qml
 BarShadow 1.0 components/BarShadow.qml
+NoticePopup 1.0 components/NoticePopup.qml
+SystemMessages 1.0 components/SystemMessages.qml
+TextOutline 1.0 components/TextOutline.qml
 ClockWidget 1.0 widgets/ClockWidget.qml
 WorkspacesWidget 1.0 widgets/WorkspacesWidget.qml
 CavaWidget 1.0 widgets/CavaWidget.qml
@@ -16,4 +19,5 @@ PowerPopup 1.0 popups/PowerPopup.qml
 WallpaperPicker 1.0 popups/WallpaperPicker.qml
 AsciiTransition 1.0 overlays/AsciiTransition.qml
 LockScreen 1.0 overlays/LockScreen.qml
+LockScreenOverlay 1.0 overlays/LockScreenOverlay.qml
 NotificationHandler 1.0 handlers/NotificationHandler.qml

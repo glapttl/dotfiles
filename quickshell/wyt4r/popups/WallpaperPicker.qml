@@ -32,6 +32,8 @@ Scope {
             shadowWidth: tabBg.width
             shadowHeight: tabBg.height
             barColor: tabBg.color
+            border.width: 2
+            border.color: "#000000"
 
             Behavior on shadowOffsetX {
                 NumberAnimation {
@@ -55,6 +57,8 @@ Scope {
             width: tab.width - wallpaperPicker.shadowSize
             height: tab.height - wallpaperPicker.shadowSize
             color: tab.selected ? "#000000" : "#dddddd"
+            border.width: 2
+            border.color: "#000000"
 
             Behavior on x {
                 NumberAnimation {
@@ -76,7 +80,7 @@ Scope {
             anchors.centerIn: tabBg
             text: tab.label
             color: tab.selected ? "#ffffff" : "#000000"
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: "Monocraft"
             font.pixelSize: 12
             font.weight: 900
         }
@@ -144,6 +148,7 @@ Scope {
         }
         onOpenChanged: {
             if (open) {
+                keyboardActive = true;
                 list.forceActiveFocus();
             }
         }
@@ -217,6 +222,8 @@ Scope {
                 shadowWidth: popupBg.width
                 shadowHeight: popupBg.height
                 barColor: popupBg.color
+                border.width: 2
+                border.color: "#000000"
             }
 
             Rectangle {
@@ -224,6 +231,8 @@ Scope {
                 width: content.width - wallpaperPicker.shadowSize
                 height: content.height - wallpaperPicker.shadowSize
                 color: "#ffffff"
+                border.width: 2
+                border.color: "#000000"
             }
 
             Row {
@@ -262,6 +271,8 @@ Scope {
                     shadowWidth: filterBg.width
                     shadowHeight: filterBg.height
                     barColor: filterBg.color
+                    border.width: 2
+                    border.color: "#000000"
 
                     Behavior on shadowOffsetX {
                         NumberAnimation {
@@ -285,6 +296,8 @@ Scope {
                     width: filter.width - wallpaperPicker.shadowSize
                     height: filter.height - wallpaperPicker.shadowSize
                     color: popup.animated ? "#000000" : "#dddddd"
+                    border.width: 2
+                    border.color: "#000000"
 
                     Behavior on x {
                         NumberAnimation {
@@ -306,7 +319,7 @@ Scope {
                     anchors.centerIn: filterBg
                     text: "animated"
                     color: popup.animated ? "#ffffff" : "#000000"
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: "Monocraft"
                     font.pixelSize: 12
                     font.weight: 900
                 }
@@ -335,7 +348,7 @@ Scope {
                 anchors.centerIn: popupBg
                 visible: !popup.allLoaded
                 text: "Loading " + popup.loadedCount + "/" + images.count
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: "Monocraft"
                 font.pixelSize: 18
                 font.weight: 900
                 color: "#000000"
@@ -425,6 +438,8 @@ Scope {
                         shadowWidth: image.width
                         shadowHeight: image.height
                         shadowColor: quantizer.colors.length > 0 ? quantizer.colors[0] : (popup.colorsCache[cell.fileUrl] ?? "transparent")
+                        border.width: 2
+                        border.color: "#000000"
                     }
 
                     Image {
@@ -445,12 +460,14 @@ Scope {
                         anchors.left: image.left
                         anchors.right: image.right
                         anchors.bottom: image.bottom
-                        height: 16
-                        color: "#80ffffff"
+                        height: 24
+                        color: "#aaffffff"
+                        border.width: 2
+                        border.color: "#000000"
 
                         Text {
                             id: imageName
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: "Monocraft"
                             font.weight: 900
                             font.pixelSize: 11
                             anchors.fill: parent
@@ -461,6 +478,14 @@ Scope {
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
+                    }
+
+                    Rectangle {
+                        anchors.fill: image
+                        visible: image.status === Image.Ready
+                        color: "transparent"
+                        border.width: 2
+                        border.color: "#000000"
                     }
 
                     MouseArea {

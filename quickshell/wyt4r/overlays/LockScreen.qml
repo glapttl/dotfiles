@@ -11,30 +11,40 @@ Scope {
     id: lockScreen
     property var mprisRef
     property color barColor
+    property real shadowSize
     property bool unlocking: false
+    property bool ready: false
     property string password: ""
+    property int failures: 0
 
     IpcHandler {
         target: "lock"
 
         function start(): void {
             lockScreen.unlocking = false;
+            lockScreen.failures = 0;
+            lockScreen.password = "";
             session.locked = true;
+        }
+    }
+
+    Process {
+        running: true
+        command: ["sh", "-c", "m=\"$XDG_RUNTIME_DIR/lock-shown.${NIRI_SOCKET##*/}\"; [ -e \"$m\" ] && exit; touch \"$m\"; echo lock"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim()) {
+                    session.locked = true;
+                } else {
+                    lockScreen.ready = true;
+                }
+            }
         }
     }
 
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
-    }
-
-    Timer {
-        id: clearTimer
-        interval: 1500
-        onTriggered: {
-            lockScreen.password = "";
-            lockScreen.barColor = "#ffffff";
-        }
     }
 
     PamContext {
@@ -45,14 +55,14 @@ Scope {
             }
         }
         onCompleted: result => {
-            clearTimer.start();
+            lockScreen.password = "";
 
             const success = result === PamResult.Success;
 
-            lockScreen.barColor = success ? "#33ff00" : "#ff0808";
-
             if (success) {
                 lockScreen.unlocking = true;
+            } else {
+                lockScreen.failures++;
             }
         }
     }
@@ -63,11 +73,136 @@ Scope {
         WlSessionLockSurface {
             color: "#000000"
 
-            LockScreenOverlay {
-                id: lockScreenOverlay
+            Item {
                 anchors.fill: parent
-                leaving: lockScreen.unlocking
-                onLeave: session.locked = false
+
+                HoverHandler {
+                    id: overlayHover
+                }
+
+                WheelHandler {
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: event => {
+                        const next = lockScreenOverlay.zoom + event.angleDelta.y / 1200;
+
+                        lockScreenOverlay.zoom = Math.max(1, Math.min(next, 3));
+                    }
+                }
+
+                LockScreenOverlay {
+                    id: lockScreenOverlay
+                    property real zoom: 1
+
+                    Behavior on zoom {
+                        NumberAnimation {
+                            duration: 250
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+
+                    anchors.fill: parent
+                    leaving: lockScreen.unlocking
+                    onLeave: {
+                        session.locked = false;
+                        lockScreen.ready = true;
+                    }
+                    failures: lockScreen.failures
+                    transform: Scale {
+                        origin.x: overlayHover.point.position.x
+                        origin.y: overlayHover.point.position.y
+                        xScale: lockScreenOverlay.zoom
+                        yScale: lockScreenOverlay.zoom
+                    }
+                    underlay: Column {
+                        x: clockContainer.x + clockContainer.padding
+                        y: clockContainer.y + clockContainer.height + 10
+                        spacing: 6
+
+                        Repeater {
+                            model: 5
+                            delegate: Item {
+                                id: messagesContainer
+                                required property int index
+                                property real slide: -500
+
+                                width: messages.implicitWidth
+                                height: messages.implicitHeight
+                                transform: Translate {
+                                    x: messagesContainer.slide
+                                }
+
+                                states: State {
+                                    name: "shown"
+                                    when: lockScreenOverlay.done
+
+                                    PropertyChanges {
+                                        messagesContainer.slide: 0
+                                    }
+                                }
+
+                                transitions: [
+                                    Transition {
+                                        to: "shown"
+
+                                        SequentialAnimation {
+                                            PauseAnimation {
+                                                duration: messagesContainer.index * 100
+                                            }
+
+                                            NumberAnimation {
+                                                property: "slide"
+                                                duration: 500
+                                                easing.type: Easing.OutCubic
+                                            }
+                                        }
+                                    },
+                                    Transition {
+                                        from: "shown"
+
+                                        SequentialAnimation {
+                                            PauseAnimation {
+                                                duration: (4 - messagesContainer.index) * 100
+                                            }
+
+                                            NumberAnimation {
+                                                property: "slide"
+                                                duration: 500
+                                                easing.type: Easing.InCubic
+                                            }
+                                        }
+                                    }
+                                ]
+
+                                SystemMessages {
+                                    id: messages
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Item {
+                anchors.centerIn: parent
+                width: welcomeText.implicitWidth + 32
+                height: welcomeText.implicitHeight + 24
+                opacity: lockScreen.unlocking && lockScreenOverlay.filled ? 1 : 0
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 250
+                    }
+                }
+
+                TextOutline {
+                    id: welcomeText
+                    anchors.centerIn: parent
+                    text: "WELCOME BACK, " + Quickshell.env("USER") + "!"
+                    color: "#ffffff"
+                    font.family: "Monocraft"
+                    font.pixelSize: 60
+                    font.capitalization: Font.AllUppercase
+                }
             }
 
             Rectangle {
@@ -78,7 +213,7 @@ Scope {
                 anchors.left: parent.left
                 anchors.leftMargin: 30
                 anchors.topMargin: 30
-                color: lockScreenOverlay.bright ? "#aa000000" : "transparent"
+                color: "transparent"
                 width: metrics.tightBoundingRect.width + padding * 2
                 height: metrics.tightBoundingRect.height + padding * 2
                 transform: Translate {
@@ -98,7 +233,7 @@ Scope {
                     text: clockText.text
                 }
 
-                Text {
+                TextOutline {
                     id: clockText
                     x: clockContainer.padding - metrics.tightBoundingRect.x
                     y: clockContainer.padding - (baselineOffset + metrics.tightBoundingRect.y)
@@ -118,7 +253,7 @@ Scope {
                 anchors.leftMargin: 30
                 width: (songArtContainer.visible ? songArtContainer.width + 16 : 0) + metadata.width + 8
                 height: songArtContainer.height
-                color: (lockScreenOverlay.bright && songArt.status === Image.Ready) ? "#aa000000" : "transparent"
+                color: "transparent"
                 transform: Translate {
                     y: lockScreenOverlay.done ? 0 : (songArtContainer.height + 30)
 
@@ -158,11 +293,13 @@ Scope {
                     BarShadow {
                         id: songArtShadow
                         visible: songArt.status === Image.Ready
-                        shadowOffsetX: songArt.x + 4
-                        shadowOffsetY: songArt.y + 4
+                        shadowOffsetX: songArt.x + 6
+                        shadowOffsetY: songArt.y + 6
                         barColor: quantizer.colors.length > 0 ? quantizer.colors[0] : (songArtContainer.colorsCache[songArt.source] ?? "transparent")
                         shadowWidth: songArt.width
                         shadowHeight: songArt.height
+                        border.width: 2
+                        border.color: "#000000"
                     }
 
                     Image {
@@ -192,18 +329,26 @@ Scope {
                             }
                         }
                     }
+
+                    Rectangle {
+                        anchors.fill: songArt
+                        visible: songArt.status === Image.Ready
+                        color: "transparent"
+                        border.width: 2
+                        border.color: "#000000"
+                    }
                 }
 
                 Column {
                     id: metadata
-                    anchors.left: songArtContainer.right
+                    anchors.left: songArtContainer.visible ? songArtContainer.right : parent.left
                     anchors.leftMargin: 10
                     anchors.verticalCenter: songArtContainer.verticalCenter
                     width: 320
                     spacing: 8
                     visible: (lockScreen.mprisRef.activePlayer?.trackTitle ?? "") !== ""
 
-                    Text {
+                    TextOutline {
                         width: parent.width
                         text: lockScreen.mprisRef.activePlayer?.trackTitle ?? ""
                         color: "#ffffff"
@@ -213,7 +358,7 @@ Scope {
                         elide: Text.ElideRight
                     }
 
-                    Text {
+                    TextOutline {
                         width: parent.width
                         text: lockScreen.mprisRef.activePlayer?.trackArtist ?? ""
                         color: Qt.darker("#ffffff", 1.2)
@@ -224,7 +369,7 @@ Scope {
                         visible: text !== ""
                     }
 
-                    Text {
+                    TextOutline {
                         width: parent.width
                         text: lockScreen.mprisRef.activePlayer?.trackAlbum ?? ""
                         color: Qt.darker("#ffffff", 1.4)
@@ -257,11 +402,13 @@ Scope {
 
                 BarShadow {
                     id: inputShadow
-                    shadowOffsetX: 4
-                    shadowOffsetY: 4
+                    shadowOffsetX: lockScreen.shadowSize
+                    shadowOffsetY: lockScreen.shadowSize
                     barColor: lockScreen.barColor
                     width: inputBg.width
                     height: inputBg.height
+                    border.width: 2
+                    border.color: "#000000"
                 }
 
                 Rectangle {
@@ -269,6 +416,8 @@ Scope {
                     width: Math.max(220, Math.min(input.contentWidth + 20, 400))
                     height: 35
                     color: lockScreen.barColor
+                    border.width: 2
+                    border.color: "#000000"
 
                     TextInput {
                         id: input

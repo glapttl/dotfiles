@@ -90,6 +90,8 @@ Scope {
                         shadowWidth: notificationBg.width
                         shadowHeight: notificationBg.height
                         barColor: notification.barColor
+                        border.width: 2
+                        border.color: "#000000"
                     }
 
                     Rectangle {
@@ -97,6 +99,8 @@ Scope {
                         width: notification.cardWidth
                         height: notificationText.implicitHeight + 24
                         color: "#ffffff"
+                        border.width: 2
+                        border.color: "#000000"
 
                         Column {
                             id: notificationText
@@ -113,7 +117,7 @@ Scope {
                                 text: card.modelData.summary
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
-                                font.family: "JetBrainsMono Nerd Font"
+                                font.family: "Monocraft"
                                 font.pixelSize: 14
                                 font.weight: 900
                             }
@@ -146,7 +150,7 @@ Scope {
                                         wrapMode: Text.Wrap
                                         maximumLineCount: 3
                                         elide: Text.ElideRight
-                                        font.family: "JetBrainsMono Nerd Font"
+                                        font.family: "Monocraft"
                                         font.pixelSize: 14
                                     }
                                 }

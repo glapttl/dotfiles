@@ -11,15 +11,17 @@ Item {
     property var niriRef
 
     width: workspacesContent.implicitWidth + 16 + shadowSize
-    height: workspacesContent.implicitHeight + 8 + shadowSize
+    height: workspacesContent.implicitHeight + 16 + shadowSize
 
     BarShadow {
         id: workspacesShadow
-        shadowOffsetX: 4
-        shadowOffsetY: 4
+        shadowOffsetX: workspacesWidget.shadowSize
+        shadowOffsetY: workspacesWidget.shadowSize
         barColor: workspacesWidget.barColor
         width: workspacesBg.width
         height: workspacesBg.height
+        border.width: 2
+        border.color: "#000000"
     }
 
     Rectangle {
@@ -27,6 +29,8 @@ Item {
         width: parent.width - workspacesWidget.shadowSize
         height: parent.height - workspacesWidget.shadowSize
         color: workspacesWidget.barColor
+        border.width: 2
+        border.color: "#000000"
     }
 
     RowLayout {
@@ -40,7 +44,7 @@ Item {
             Text {
                 text: "["
                 color: "#000000"
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: "Monocraft"
                 font.pixelSize: 16
                 font.weight: 900
             }
@@ -55,11 +59,11 @@ Item {
                         id: model
                         required property var modelData
 
-                        width: modelData.isFocused ? 32 : 11
-                        height: 11
+                        width: modelData.isFocused ? 32 : 12
+                        height: 10
                         color: modelData.isFocused ? "#ffffff" : "#000000"
                         border.color: "#000000"
-                        border.width: modelData.isFocused ? 1 : 0
+                        border.width: modelData.isFocused ? 2 : 0
 
                         Behavior on width {
                             NumberAnimation {
@@ -86,7 +90,7 @@ Item {
             Text {
                 text: "]"
                 color: "#000000"
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: "Monocraft"
                 font.pixelSize: 16
                 font.weight: 900
             }

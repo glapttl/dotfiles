@@ -89,6 +89,7 @@ PanelWindow {
         property var glyphs: glyphSource
         property real fill: 0
         property real reveal: 0
+        property real glitch: 0
         property size grid: Qt.size(width / 10, height / 16)
 
         anchors.fill: parent

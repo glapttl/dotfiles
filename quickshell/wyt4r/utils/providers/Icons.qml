@@ -34,9 +34,9 @@ Singleton {
         if (volume > 80) {
             return "";
         } else if (volume > 40) {
-            return "";
-        } else {
             return "";
+        } else {
+            return "";
         }
     }
 

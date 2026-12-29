@@ -12,15 +12,17 @@ Item {
     property SystemClock clockRef
 
     width: clockContent.implicitWidth + 16 + shadowSize
-    height: clockContent.implicitHeight + 8 + shadowSize
+    height: clockContent.implicitHeight + 16 + shadowSize
 
     BarShadow {
         id: clockShadow
-        shadowOffsetX: 4
-        shadowOffsetY: 4
+        shadowOffsetX: clockWidget.shadowSize
+        shadowOffsetY: clockWidget.shadowSize
         barColor: clockWidget.barColor
         width: clockBg.width
         height: clockBg.height
+        border.width: 2
+        border.color: "#000000"
     }
 
     Rectangle {
@@ -28,6 +30,8 @@ Item {
         width: parent.width - clockWidget.shadowSize
         height: parent.height - clockWidget.shadowSize
         color: clockWidget.barColor
+        border.width: 2
+        border.color: "#000000"
     }
 
     RowLayout {
@@ -38,7 +42,7 @@ Item {
         Text {
             text: "["
             color: "#000000"
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: "Monocraft"
             font.pixelSize: 16
             font.weight: 900
         }
@@ -46,7 +50,7 @@ Item {
         Text {
             text: Qt.formatDateTime(clockWidget.clockRef.date, "hh:mm | dd/MM/yy")
             color: "#000000"
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: "Monocraft"
             font.pixelSize: 14
             font.weight: 900
         }
@@ -54,7 +58,7 @@ Item {
         Text {
             text: "]"
             color: "#000000"
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: "Monocraft"
             font.pixelSize: 16
             font.weight: 900
         }

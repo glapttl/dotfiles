@@ -27,8 +27,8 @@ Scope {
         anchor.rect.y: powerPopup.target.QsWindow.window ? (powerPopup.target.QsWindow.window.screen.height - implicitHeight) / 2 : 0
         anchor.edges: Edges.Top | Edges.Left
         anchor.gravity: Edges.Bottom | Edges.Right
-        implicitWidth: popupLayout.implicitWidth + 32 + powerPopup.shadowSize
-        implicitHeight: popupLayout.implicitHeight + 32 + powerPopup.shadowSize
+        implicitWidth: popupItem.implicitWidth + 32 + powerPopup.shadowSize
+        implicitHeight: popupItem.implicitHeight + 32 + powerPopup.shadowSize
         color: "transparent"
         onOpenChanged: {
             if (open) {
@@ -43,10 +43,13 @@ Scope {
 
         Item {
             id: popupContent
+            property real shadowFade: 1
+
             anchors.fill: parent
             transformOrigin: Item.Top
             scale: 0.85
-            y: -10
+            opacity: 0
+            enabled: popup.open
 
             HoverHandler {
                 id: popupContentHover
@@ -54,11 +57,14 @@ Scope {
 
             BarShadow {
                 id: popupShadow
-                shadowOffsetX: 4
-                shadowOffsetY: 4
+                shadowOffsetX: powerPopup.shadowSize
+                shadowOffsetY: powerPopup.shadowSize
                 barColor: powerPopup.barColor
                 width: popupBg.width
                 height: popupBg.height
+                opacity: popupContent.shadowFade
+                border.width: 2
+                border.color: "#000000"
             }
 
             Rectangle {
@@ -66,216 +72,298 @@ Scope {
                 width: parent.width - powerPopup.shadowSize
                 height: parent.height - powerPopup.shadowSize
                 color: powerPopup.barColor
+                border.width: 2
+                border.color: "#000000"
             }
 
-            RowLayout {
-                id: popupLayout
+            Column {
+                id: popupItem
                 anchors.left: popupBg.left
                 anchors.top: popupBg.top
-                anchors.topMargin: 16
-                anchors.leftMargin: 16
-                spacing: 15
+                anchors.margins: 16
+                spacing: 16
 
-                Item {
-                    Layout.preferredWidth: 64
-                    Layout.preferredHeight: 64
+                RowLayout {
+                    spacing: 16
 
-                    BarShadow {
-                        shadowOffsetX: offMouseArea.pressed ? 2 : 4
-                        shadowOffsetY: offMouseArea.pressed ? 2 : 4
-                        barColor: "#000000"
-                        width: offBg.width
-                        height: offBg.height
+                    Item {
+                        Layout.preferredWidth: 64
+                        Layout.preferredHeight: 64
 
-                        Behavior on shadowOffsetX {
-                            NumberAnimation {
-                                duration: 80
-                                easing.type: Easing.OutQuad
+                        BarShadow {
+                            shadowOffsetX: exitMouseArea.pressed ? 2 : 4
+                            shadowOffsetY: exitMouseArea.pressed ? 2 : 4
+                            barColor: "#000000"
+                            width: exitBg.width
+                            height: exitBg.height
+                            opacity: popupContent.shadowFade
+
+                            Behavior on shadowOffsetX {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
+                            }
+                            Behavior on shadowOffsetY {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
                             }
                         }
-                        Behavior on shadowOffsetY {
-                            NumberAnimation {
-                                duration: 80
-                                easing.type: Easing.OutQuad
+
+                        Rectangle {
+                            id: exitBg
+                            color: "#000000"
+                            width: 64
+                            height: 64
+                            x: exitMouseArea.pressed ? 2 : 0
+                            y: exitMouseArea.pressed ? 2 : 0
+
+                            Behavior on x {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
+                            }
+                            Behavior on y {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
+                            }
+
+                            Text {
+                                text: "󰩈"
+                                color: "#ffffff"
+                                font.family: "Monocraft"
+                                font.pixelSize: 25
+                                font.weight: 900
+                                anchors.centerIn: parent
+                            }
+                        }
+
+                        MouseArea {
+                            id: exitMouseArea
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                noticePopup.text = "Exit to tty?";
+                                noticePopup.open = true;
+                                noticePopup.command = "niri msg action quit --skip-confirmation";
                             }
                         }
                     }
 
-                    Rectangle {
-                        id: offBg
-                        color: "#000000"
-                        width: 64
-                        height: 64
-                        x: offMouseArea.pressed ? 2 : 0
-                        y: offMouseArea.pressed ? 2 : 0
+                    Item {
+                        Layout.preferredWidth: 64
+                        Layout.preferredHeight: 64
 
-                        Behavior on x {
-                            NumberAnimation {
-                                duration: 80
-                                easing.type: Easing.OutQuad
+                        BarShadow {
+                            shadowOffsetX: lockMouseArea.pressed ? 2 : 4
+                            shadowOffsetY: lockMouseArea.pressed ? 2 : 4
+                            barColor: "#000000"
+                            width: lockBg.width
+                            height: lockBg.height
+                            opacity: popupContent.shadowFade
+
+                            Behavior on shadowOffsetX {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
+                            }
+                            Behavior on shadowOffsetY {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
                             }
                         }
-                        Behavior on y {
-                            NumberAnimation {
-                                duration: 80
-                                easing.type: Easing.OutQuad
+
+                        Rectangle {
+                            id: lockBg
+                            color: "#000000"
+                            width: 64
+                            height: 64
+                            x: lockMouseArea.pressed ? 2 : 0
+                            y: lockMouseArea.pressed ? 2 : 0
+
+                            Behavior on x {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
+                            }
+                            Behavior on y {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
+                            }
+
+                            Text {
+                                text: ""
+                                color: "#ffffff"
+                                font.family: "Monocraft"
+                                font.pixelSize: 25
+                                font.weight: 900
+                                anchors.centerIn: parent
                             }
                         }
 
-                        Text {
-                            text: "󰚌"
-                            color: "#ffffff"
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 26
-                            font.weight: 900
-                            anchors.centerIn: parent
-                        }
-                    }
-
-                    MouseArea {
-                        id: offMouseArea
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            noticePopup.text = "Shutdown now?";
-                            noticePopup.open = true;
-                            noticePopup.command = "poweroff";
+                        MouseArea {
+                            id: lockMouseArea
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                noticePopup.text = "Lock device?";
+                                noticePopup.open = true;
+                                noticePopup.command = "qs -c wyt4r ipc call lock start";
+                            }
                         }
                     }
                 }
 
-                Item {
-                    Layout.preferredWidth: 64
-                    Layout.preferredHeight: 64
+                RowLayout {
+                    id: popupLayout
+                    spacing: 16
 
-                    BarShadow {
-                        shadowOffsetX: restartMouseArea.pressed ? 2 : 4
-                        shadowOffsetY: restartMouseArea.pressed ? 2 : 4
-                        barColor: "#000000"
-                        width: restartBg.width
-                        height: restartBg.height
+                    Item {
+                        Layout.preferredWidth: 64
+                        Layout.preferredHeight: 64
 
-                        Behavior on shadowOffsetX {
-                            NumberAnimation {
-                                duration: 80
-                                easing.type: Easing.OutQuad
+                        BarShadow {
+                            shadowOffsetX: offMouseArea.pressed ? 2 : 4
+                            shadowOffsetY: offMouseArea.pressed ? 2 : 4
+                            barColor: "#000000"
+                            width: offBg.width
+                            height: offBg.height
+                            opacity: popupContent.shadowFade
+
+                            Behavior on shadowOffsetX {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
                             }
-                        }
-                        Behavior on shadowOffsetY {
-                            NumberAnimation {
-                                duration: 80
-                                easing.type: Easing.OutQuad
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        id: restartBg
-                        color: "#000000"
-                        width: 64
-                        height: 64
-                        x: restartMouseArea.pressed ? 2 : 0
-                        y: restartMouseArea.pressed ? 2 : 0
-
-                        Behavior on x {
-                            NumberAnimation {
-                                duration: 80
-                                easing.type: Easing.OutQuad
-                            }
-                        }
-                        Behavior on y {
-                            NumberAnimation {
-                                duration: 80
-                                easing.type: Easing.OutQuad
+                            Behavior on shadowOffsetY {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
                             }
                         }
 
-                        Text {
-                            text: "󰜉"
-                            color: "#ffffff"
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 30
-                            font.weight: 900
-                            anchors.centerIn: parent
-                        }
-                    }
+                        Rectangle {
+                            id: offBg
+                            color: "#000000"
+                            width: 64
+                            height: 64
+                            x: offMouseArea.pressed ? 2 : 0
+                            y: offMouseArea.pressed ? 2 : 0
 
-                    MouseArea {
-                        id: restartMouseArea
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            noticePopup.text = "Reboot now?";
-                            noticePopup.open = true;
-                            noticePopup.command = "reboot";
-                        }
-                    }
-                }
+                            Behavior on x {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
+                            }
+                            Behavior on y {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
+                            }
 
-                Item {
-                    Layout.preferredWidth: 64
-                    Layout.preferredHeight: 64
-
-                    BarShadow {
-                        shadowOffsetX: exitMouseArea.pressed ? 2 : 4
-                        shadowOffsetY: exitMouseArea.pressed ? 2 : 4
-                        barColor: "#000000"
-                        width: exitBg.width
-                        height: exitBg.height
-
-                        Behavior on shadowOffsetX {
-                            NumberAnimation {
-                                duration: 80
-                                easing.type: Easing.OutQuad
+                            Text {
+                                text: "󰚌"
+                                color: "#ffffff"
+                                font.family: "Monocraft"
+                                font.pixelSize: 26
+                                font.weight: 900
+                                anchors.centerIn: parent
                             }
                         }
-                        Behavior on shadowOffsetY {
-                            NumberAnimation {
-                                duration: 80
-                                easing.type: Easing.OutQuad
+
+                        MouseArea {
+                            id: offMouseArea
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                noticePopup.text = "Shutdown device?";
+                                noticePopup.open = true;
+                                noticePopup.command = "poweroff";
                             }
                         }
                     }
 
-                    Rectangle {
-                        id: exitBg
-                        color: "#000000"
-                        width: 64
-                        height: 64
-                        x: exitMouseArea.pressed ? 2 : 0
-                        y: exitMouseArea.pressed ? 2 : 0
+                    Item {
+                        Layout.preferredWidth: 64
+                        Layout.preferredHeight: 64
 
-                        Behavior on x {
-                            NumberAnimation {
-                                duration: 80
-                                easing.type: Easing.OutQuad
+                        BarShadow {
+                            shadowOffsetX: restartMouseArea.pressed ? 2 : 4
+                            shadowOffsetY: restartMouseArea.pressed ? 2 : 4
+                            barColor: "#000000"
+                            width: restartBg.width
+                            height: restartBg.height
+                            opacity: popupContent.shadowFade
+
+                            Behavior on shadowOffsetX {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
+                            }
+                            Behavior on shadowOffsetY {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
                             }
                         }
-                        Behavior on y {
-                            NumberAnimation {
-                                duration: 80
-                                easing.type: Easing.OutQuad
+
+                        Rectangle {
+                            id: restartBg
+                            color: "#000000"
+                            width: 64
+                            height: 64
+                            x: restartMouseArea.pressed ? 2 : 0
+                            y: restartMouseArea.pressed ? 2 : 0
+
+                            Behavior on x {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
+                            }
+                            Behavior on y {
+                                NumberAnimation {
+                                    duration: 80
+                                    easing.type: Easing.OutQuad
+                                }
+                            }
+
+                            Text {
+                                text: "󰜉"
+                                color: "#ffffff"
+                                font.family: "Monocraft"
+                                font.pixelSize: 30
+                                font.weight: 900
+                                anchors.centerIn: parent
                             }
                         }
 
-                        Text {
-                            text: "󰩈"
-                            color: "#ffffff"
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 25
-                            font.weight: 900
-                            anchors.centerIn: parent
-                        }
-                    }
-
-                    MouseArea {
-                        id: exitMouseArea
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            noticePopup.text = "Exit now?";
-                            noticePopup.open = true;
-                            noticePopup.command = "openbox --exit";
+                        MouseArea {
+                            id: restartMouseArea
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                noticePopup.text = "Reboot device?";
+                                noticePopup.open = true;
+                                noticePopup.command = "reboot";
+                            }
                         }
                     }
                 }
@@ -290,15 +378,21 @@ Scope {
                 property: "scale"
                 to: 1
                 duration: 150
-                easing.type: Easing.OutBack
+                easing.type: Easing.OutCubic
             }
 
             NumberAnimation {
                 target: popupContent
-                property: "y"
-                to: 0
+                property: "shadowFade"
+                to: 1
                 duration: 150
-                easing.type: Easing.OutCubic
+            }
+
+            NumberAnimation {
+                target: popupContent
+                property: "opacity"
+                to: 1
+                duration: 150
             }
         }
 
@@ -315,10 +409,16 @@ Scope {
 
             NumberAnimation {
                 target: popupContent
-                property: "y"
-                to: -10
+                property: "shadowFade"
+                to: 0
+                duration: 60
+            }
+
+            NumberAnimation {
+                target: popupContent
+                property: "opacity"
+                to: 0
                 duration: 150
-                easing.type: Easing.InCubic
             }
 
             onFinished: popup.visible = false

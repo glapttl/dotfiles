@@ -1,0 +1,29 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+
+Text {
+    id: textOutline
+    property int outline: 2
+    property color outlineColor: "#000000"
+
+    Repeater {
+        model: [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]
+
+        delegate: Text {
+            required property var modelData
+            x: modelData[0] * textOutline.outline
+            y: modelData[1] * textOutline.outline
+            z: -1
+            width: textOutline.width
+            height: textOutline.height
+            text: textOutline.text
+            textFormat: textOutline.textFormat
+            font: textOutline.font
+            elide: textOutline.elide
+            horizontalAlignment: textOutline.horizontalAlignment
+            verticalAlignment: textOutline.verticalAlignment
+            color: textOutline.outlineColor
+        }
+    }
+}

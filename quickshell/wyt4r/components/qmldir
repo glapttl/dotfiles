@@ -1,2 +1,4 @@
 BarShadow 1.0 BarShadow.qml
 NoticePopup 1.0 NoticePopup.qml
+SystemMessages 1.0 SystemMessages.qml
+TextOutline 1.0 TextOutline.qml

@@ -29,6 +29,7 @@ return {
           javascript = { "prettier" },
           yaml = { "prettier" },
           c = { "clang-format" },
+          frag = { "clang-format" },
           cpp = { "clang-format" },
           cs = { "clang-format" },
           python = { "black" },
@@ -86,6 +87,7 @@ return {
       vim.lsp.enable("ols")
       vim.lsp.enable("eslint")
       vim.lsp.enable("ts_ls")
+      vim.lsp.enable("glsl_analyzer")
       vim.lsp.enable("cssls")
       vim.lsp.enable("astro")
       vim.lsp.enable("svelte")

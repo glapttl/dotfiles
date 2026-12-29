@@ -16,15 +16,17 @@ Item {
     property var volumeRef
 
     width: systemContent.implicitWidth + 16 + shadowSize
-    height: systemContent.implicitHeight + 8 + shadowSize
+    height: systemContent.implicitHeight + 12 + shadowSize
 
     BarShadow {
         id: systemShadow
-        shadowOffsetX: 4
-        shadowOffsetY: 4
+        shadowOffsetX: systemWidget.shadowSize
+        shadowOffsetY: systemWidget.shadowSize
         barColor: systemWidget.barColor
         width: systemBg.width
         height: systemBg.height
+        border.width: 2
+        border.color: "#000000"
     }
 
     Rectangle {
@@ -32,6 +34,8 @@ Item {
         width: parent.width - systemWidget.shadowSize
         height: parent.height - systemWidget.shadowSize
         color: systemWidget.barColor
+        border.width: 2
+        border.color: "#000000"
     }
 
     RowLayout {
@@ -42,7 +46,7 @@ Item {
         Text {
             text: "["
             color: "#000000"
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: "Monocraft"
             font.pixelSize: 16
             font.weight: 900
         }
@@ -53,7 +57,7 @@ Item {
             Text {
                 text: Icons.getBrightnessIcon(systemWidget.brightnessRef)
                 color: "#000000"
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: "Monocraft"
                 font.pixelSize: 15
                 font.weight: 900
             }
@@ -61,7 +65,7 @@ Item {
             Text {
                 text: systemWidget.networkRef.icon
                 color: "#000000"
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: "Monocraft"
                 font.pixelSize: 15
                 font.weight: 900
             }
@@ -69,7 +73,7 @@ Item {
             Text {
                 text: systemWidget.volumeRef.muted ? "" : Icons.getVolumeIcon(systemWidget.volumeRef)
                 color: "#000000"
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: "Monocraft"
                 font.pixelSize: 15
                 font.weight: 900
 
@@ -86,7 +90,7 @@ Item {
             Text {
                 text: Icons.getBatteryIcon(systemWidget.batteryRef)
                 color: "#000000"
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: "Monocraft"
                 font.pixelSize: 15
                 font.weight: 900
             }
@@ -95,7 +99,7 @@ Item {
         Text {
             text: "]"
             color: "#000000"
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: "Monocraft"
             font.pixelSize: 16
             font.weight: 900
         }

@@ -40,10 +40,15 @@ PopupWindow {
 
     Item {
         id: popupContent
+        property real shadowFade: 1
+
         anchors.fill: parent
         transformOrigin: Item.Top
+        layer.smooth: true
+        layer.enabled: true
         scale: 0.85
-        y: -10
+        opacity: 0
+        enabled: noticePopup.open
 
         HoverHandler {
             id: popupContentHover
@@ -51,11 +56,14 @@ PopupWindow {
 
         BarShadow {
             id: popupShadow
-            shadowOffsetX: 4
-            shadowOffsetY: 4
+            shadowOffsetX: noticePopup.shadowSize
+            shadowOffsetY: noticePopup.shadowSize
             barColor: noticePopup.barColor
             width: popupBg.width
             height: popupBg.height
+            opacity: popupContent.shadowFade
+            border.width: 2
+            border.color: "#000000"
         }
 
         Rectangle {
@@ -63,6 +71,8 @@ PopupWindow {
             width: parent.width - noticePopup.shadowSize
             height: parent.height - noticePopup.shadowSize
             color: noticePopup.barColor
+            border.width: 2
+            border.color: "#000000"
         }
 
         ColumnLayout {
@@ -80,7 +90,7 @@ PopupWindow {
                 Text {
                     text: "["
                     color: "#000000"
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: "Monocraft"
                     font.pixelSize: 16
                     font.weight: 900
                 }
@@ -88,7 +98,7 @@ PopupWindow {
                 Text {
                     text: noticePopup.text
                     color: "#000000"
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: "Monocraft"
                     font.pixelSize: 16
                     font.weight: 900
                 }
@@ -96,7 +106,7 @@ PopupWindow {
                 Text {
                     text: "]"
                     color: "#000000"
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: "Monocraft"
                     font.pixelSize: 16
                     font.weight: 900
                 }
@@ -116,6 +126,7 @@ PopupWindow {
                         barColor: "#000000"
                         width: agreedBg.width
                         height: agreedBg.height
+                        opacity: popupContent.shadowFade
 
                         Behavior on shadowOffsetX {
                             NumberAnimation {
@@ -145,6 +156,7 @@ PopupWindow {
                                 easing.type: Easing.OutQuad
                             }
                         }
+
                         Behavior on y {
                             NumberAnimation {
                                 duration: 80
@@ -155,7 +167,7 @@ PopupWindow {
                         Text {
                             text: "󰄬"
                             color: "#ffffff"
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: "Monocraft"
                             font.pixelSize: 24
                             font.weight: 900
                             anchors.centerIn: parent
@@ -183,6 +195,7 @@ PopupWindow {
                         barColor: "#000000"
                         width: disagreeBg.width
                         height: disagreeBg.height
+                        opacity: popupContent.shadowFade
 
                         Behavior on shadowOffsetX {
                             NumberAnimation {
@@ -212,6 +225,7 @@ PopupWindow {
                                 easing.type: Easing.OutQuad
                             }
                         }
+
                         Behavior on y {
                             NumberAnimation {
                                 duration: 80
@@ -222,7 +236,7 @@ PopupWindow {
                         Text {
                             text: "󰜺"
                             color: "#ffffff"
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: "Monocraft"
                             font.pixelSize: 20
                             font.weight: 900
                             anchors.centerIn: parent
@@ -248,15 +262,21 @@ PopupWindow {
             property: "scale"
             to: 1
             duration: 150
-            easing.type: Easing.OutBack
+            easing.type: Easing.OutCubic
         }
 
         NumberAnimation {
             target: popupContent
-            property: "y"
-            to: 0
+            property: "shadowFade"
+            to: 1
             duration: 150
-            easing.type: Easing.OutCubic
+        }
+
+        NumberAnimation {
+            target: popupContent
+            property: "opacity"
+            to: 1
+            duration: 150
         }
     }
 
@@ -273,10 +293,16 @@ PopupWindow {
 
         NumberAnimation {
             target: popupContent
-            property: "y"
-            to: -10
+            property: "shadowFade"
+            to: 0
+            duration: 60
+        }
+
+        NumberAnimation {
+            target: popupContent
+            property: "opacity"
+            to: 0
             duration: 150
-            easing.type: Easing.InCubic
         }
 
         onFinished: noticePopup.visible = false
