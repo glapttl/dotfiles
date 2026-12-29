@@ -70,7 +70,7 @@ hotkey-overlay {
 }
 
 screenshot-path "~/Pictures/Screenshots/screenshot-%Y-%m-%d %H-%M-%S.png"
-spawn-sh-at-startup "~/.config/niri/scripts/wallpaper.sh"
+spawn-sh-at-startup "awww-daemon --no-cache &"
 spawn-sh-at-startup "qs -c wyt4r"
 
 animations {
@@ -158,8 +158,9 @@ binds {
     Mod+Return hotkey-overlay-title="Open kitty" { spawn "kitty"; }
     Mod+B hotkey-overlay-title="Open firefox" { spawn "firefox"; }
     Mod+D hotkey-overlay-title="Open discord" { spawn "discord"; }
-    Mod+Shift+W hotkey-overlay-title="Open wallpaper picker" { spawn "qs" "-c" "wyt4r" "ipc" "call" "picker" "toggle"; }
-    Mod+Shift+S hotkey-overlay-title="Open wallpaper picker" { spawn "qs" "-c" "wyt4r" "ipc" "call" "lock" "start"; }
+    Mod+Shift+W hotkey-overlay-title="Open wallpaper picker" { spawn-sh "qs -c wyt4r ipc call picker toggle"; }
+    Mod+Shift+S hotkey-overlay-title="Open wallpaper picker" { spawn-sh "qs -c wyt4r ipc call lock start"; }
+    Mod+Alt+R hotkey-overlay-title="Reload quickshell" { spawn-sh "killall qs; qs -c wyt4r -d && notify-send \"Config Reload\" \"Successfully restarted quickshell\""; }
 
     Mod+F3 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.0"; }
     Mod+F2 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"; }

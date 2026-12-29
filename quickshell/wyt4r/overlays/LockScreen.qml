@@ -233,8 +233,8 @@ Scope {
                             anchors.left: parent.left
                             anchors.bottomMargin: 30
                             anchors.leftMargin: 30
-                            width: (songArtContainer.visible ? songArtContainer.width + 16 : 0) + metadata.width + 8
-                            height: songArtContainer.height
+                            width: (songArtContainer.visible ? songArtContainer.width + 16 : 0) + (metadata.visible ? metadata.width + 8 : 0)
+                            height: Math.max(songArtContainer.visible ? songArtContainer.height : 0, metadata.visible ? metadata.height : 0)
                             color: "transparent"
                             transform: Translate {
                                 y: lockScreenOverlay.done ? 0 : (songArtContainer.height + 30)
@@ -324,8 +324,8 @@ Scope {
                             Column {
                                 id: metadata
                                 anchors.left: songArtContainer.visible ? songArtContainer.right : parent.left
-                                anchors.leftMargin: 10
-                                anchors.verticalCenter: songArtContainer.verticalCenter
+                                anchors.leftMargin: songArtContainer.visible ? 10 : 0
+                                anchors.verticalCenter: parent.verticalCenter
                                 width: 320
                                 spacing: 8
                                 visible: (lockScreen.mprisRef.activePlayer?.trackTitle ?? "") !== ""
@@ -398,11 +398,17 @@ Scope {
 
                             Rectangle {
                                 id: inputBg
-                                width: Math.max(220, Math.min(input.contentWidth + 20, 400))
-                                height: 35
+                                width: Math.max(220, Math.min(passwordMetrics.advanceWidth + 40, 400))
+                                height: 40
                                 color: lockScreen.barColor
                                 border.width: 2
                                 border.color: "#000000"
+
+                                TextMetrics {
+                                    id: passwordMetrics
+                                    font: input.font
+                                    text: "■".repeat(input.text.length)
+                                }
 
                                 TextOutline {
                                     anchors.centerIn: parent
@@ -417,6 +423,7 @@ Scope {
                                 TextInput {
                                     id: input
                                     anchors.fill: parent
+                                    maximumLength: 20
                                     horizontalAlignment: TextInput.AlignHCenter
                                     verticalAlignment: TextInput.AlignVCenter
                                     focus: true

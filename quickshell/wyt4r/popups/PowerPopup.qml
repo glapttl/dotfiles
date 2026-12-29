@@ -150,7 +150,7 @@ Scope {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                noticePopup.text = "Exit to tty?";
+                                noticePopup.text = "Reload niri?";
                                 noticePopup.open = true;
                                 noticePopup.command = "niri msg action quit --skip-confirmation";
                             }
