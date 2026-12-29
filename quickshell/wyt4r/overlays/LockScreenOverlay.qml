@@ -12,7 +12,7 @@ Item {
     property bool done: false
     property bool leaving: false
     property bool greeting: false
-    signal leave
+    signal leave(string file, int frame)
 
     onFailuresChanged: {
         if (failures > 0) {
@@ -29,7 +29,6 @@ Item {
         effect.visible = true;
         effect.reveal = true;
         effect.fill = true;
-        anim.grabToImage(result => result.saveToFile(Quickshell.env("XDG_RUNTIME_DIR") + "/qs-lock-frame.png"));
         outro.start();
     }
 
@@ -45,8 +44,6 @@ Item {
         source: "file://" + lockScreenOverlay.file
         fillMode: Image.PreserveAspectCrop
         paused: lockScreenOverlay.leaving
-        sourceSize.height: anim.height
-        sourceSize.width: anim.width
         cache: false
     }
 
@@ -153,7 +150,7 @@ Item {
         }
 
         ScriptAction {
-            script: lockScreenOverlay.leave()
+            script: lockScreenOverlay.leave(lockScreenOverlay.file, lockScreenOverlay.frame)
         }
     }
 

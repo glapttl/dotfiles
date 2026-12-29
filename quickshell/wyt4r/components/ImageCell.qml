@@ -59,8 +59,8 @@ Item {
         asynchronous: true
         sourceSize.width: image.width
         sourceSize.height: image.height
-        clip: true
         cache: false
+        clip: true
     }
 
     Rectangle {

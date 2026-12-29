@@ -6,16 +6,22 @@ import Quickshell.Wayland
 PanelWindow {
     // qmllint enable uncreatable-type
     id: cover
+    property int pendingFrame: 0
     property bool filled: false
+    property bool pendingStart: false
+    property bool wallpaperPlaying: false
     signal finished
-    function start(frame) {
-        picture.source = "";
-        picture.source = "file://" + Quickshell.env("XDG_RUNTIME_DIR") + "/qs-lock-frame.png";
+    function start(path, frame) {
+        anim.stop();
+        pendingFrame = frame;
+        pendingStart = true;
+        wallpaperPlaying = false;
         filled = true;
         effect.fill = 1;
         effect.reveal = 0;
         visible = true;
-        anim.restart();
+        picture.source = "";
+        picture.source = "file://" + path;
     }
 
     anchors.top: true
@@ -28,10 +34,27 @@ PanelWindow {
     color: "transparent"
     visible: false
 
-    Image {
+    AnimatedImage {
         id: picture
         anchors.fill: parent
+        fillMode: Image.PreserveAspectCrop
+        paused: !cover.wallpaperPlaying
         cache: false
+        onStatusChanged: {
+            if (status === Image.Ready && cover.pendingStart) {
+                if (frameCount > 0) {
+                    currentFrame = Math.max(0, Math.min(cover.pendingFrame, frameCount - 1));
+                }
+
+                cover.pendingStart = false;
+                cover.wallpaperPlaying = true;
+                anim.restart();
+            }
+
+            if (status === Image.Error) {
+                console.warn("Failed to load transition wallpaper:", source);
+            }
+        }
     }
 
     Row {
@@ -82,10 +105,6 @@ PanelWindow {
     SequentialAnimation {
         id: anim
 
-        PauseAnimation {
-            duration: 200
-        }
-
         NumberAnimation {
             target: effect
             property: "reveal"
@@ -95,6 +114,7 @@ PanelWindow {
 
         ScriptAction {
             script: {
+                cover.wallpaperPlaying = false;
                 cover.visible = false;
                 cover.finished();
             }

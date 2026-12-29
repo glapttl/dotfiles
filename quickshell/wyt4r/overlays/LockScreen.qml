@@ -33,7 +33,7 @@ Scope {
         lockScreen.lockStarted();
     }
     signal lockStarted
-    signal unlocked(int frame)
+    signal unlocked(string file, int frame)
 
     IdleMonitor {
         timeout: 60 * 5
@@ -141,10 +141,10 @@ Scope {
                             zoom = 1;
                         }
                     }
-                    onLeave: {
+                    onLeave: (file, frame) => {
                         unlockDelay.restart();
                         lockScreen.ready = true;
-                        lockScreen.unlocked(lockScreenOverlay.frame);
+                        lockScreen.unlocked(file, frame);
                     }
                     failures: lockScreen.failures
                     transform: Scale {
@@ -289,9 +289,9 @@ Scope {
                                     anchors.fill: parent
                                     anchors.margins: 10
                                     fillMode: Image.PreserveAspectCrop
-                                    cache: false
                                     sourceSize: Qt.size(260, 260)
                                     asynchronous: true
+                                    cache: false
                                     source: lockScreen.mprisRef.activePlayer?.trackArtUrl ?? ""
                                     onStatusChanged: {
                                         if (status === Image.Ready && source !== "") {

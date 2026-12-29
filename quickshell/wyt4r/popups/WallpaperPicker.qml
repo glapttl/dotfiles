@@ -192,11 +192,10 @@ Scope {
 
                     source: fileUrl
                     asynchronous: true
+                    cache: false
                     fillMode: Image.PreserveAspectCrop
                     sourceSize.width: image.width
                     sourceSize.height: image.height
-                    cache: false
-
                     onStatusChanged: check()
                     Component.onCompleted: check()
                     Component.onDestruction: {

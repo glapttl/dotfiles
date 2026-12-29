@@ -63,14 +63,14 @@ ShellRoot {
             }
         }
 
-        function onUnlocked(frame) {
+        function onUnlocked(file, frame) {
             if (root.bar) {
                 root.bar.revealing = true;
                 root.bar.hideContent();
                 root.bar.showContent();
             }
 
-            windowReveal.start(frame);
+            windowReveal.start(file, frame);
         }
     }
 }
