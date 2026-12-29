@@ -16,6 +16,6 @@ Singleton {
             return "\u26c8\ufe0e";
         }
 
-        return activeDevice.type === DeviceType.Wifi ? "\u263b" : "\u263b";
+        return activeDevice.type === DeviceType.Wifi ? "\u2601\ufe0e" : "\u2601\ufe0e";
     }
 }

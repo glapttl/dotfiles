@@ -62,24 +62,32 @@ Item {
                 font.pixelSize: 15
                 font.weight: 900
                 transform: Translate {
-                    y: brightnessText.text === "\u2601" ? 2 : -1
+                    y: Icons.yOffset(brightnessText.text)
                 }
             }
 
             Text {
+                id: networkText
                 text: systemWidget.networkRef.icon
                 color: "#000000"
                 font.family: "Monocraft"
                 font.pixelSize: 15
                 font.weight: 900
+                transform: Translate {
+                    y: Icons.yOffset(networkText.text)
+                }
             }
 
             Text {
-                text: systemWidget.volumeRef.muted ? "\u26CF" : Icons.getVolumeIcon(systemWidget.volumeRef)
+                id: volumeText
+                text: systemWidget.volumeRef.muted ? "\u26CF\ufe0e" : Icons.getVolumeIcon(systemWidget.volumeRef)
                 color: "#000000"
                 font.family: "Monocraft"
                 font.pixelSize: 15
                 font.weight: 900
+                transform: Translate {
+                    y: Icons.yOffset(volumeText.text)
+                }
 
                 MouseArea {
                     anchors.fill: parent
@@ -92,11 +100,15 @@ Item {
             }
 
             Text {
+                id: batteryText
                 text: Icons.getBatteryIcon(systemWidget.batteryRef)
                 color: "#000000"
                 font.family: "Monocraft"
                 font.pixelSize: 15
                 font.weight: 900
+                transform: Translate {
+                    y: Icons.yOffset(batteryText.text)
+                }
             }
         }
 

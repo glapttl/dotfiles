@@ -29,6 +29,7 @@ Item {
         effect.visible = true;
         effect.reveal = true;
         effect.fill = true;
+        anim.grabToImage(result => result.saveToFile(Quickshell.env("XDG_RUNTIME_DIR") + "/qs-lock-frame.png"));
         outro.start();
     }
 

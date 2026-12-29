@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 
 // qmllint disable uncreatable-type
@@ -9,13 +8,12 @@ PanelWindow {
     id: cover
     property bool filled: false
     signal finished
-
     function start(frame) {
-        wall.reload();
+        picture.source = "";
+        picture.source = "file://" + Quickshell.env("XDG_RUNTIME_DIR") + "/qs-lock-frame.png";
         filled = true;
         effect.fill = 1;
         effect.reveal = 0;
-        picture.currentFrame = frame;
         visible = true;
         anim.restart();
     }
@@ -30,21 +28,10 @@ PanelWindow {
     color: "transparent"
     visible: false
 
-    FileView {
-        id: wall
-        path: Quickshell.env("HOME") + "/.cache/wallpaper"
-        blockLoading: true
-    }
-
-    AnimatedImage {
+    Image {
         id: picture
         anchors.fill: parent
-        source: "file://" + wall.text().trim()
-        fillMode: Image.PreserveAspectCrop
-        paused: true
         cache: false
-        sourceSize.height: picture.height
-        sourceSize.width: picture.width
     }
 
     Row {

@@ -117,9 +117,11 @@ Scope {
         // qmllint enable uncreatable-type
         id: popup
         readonly property bool allLoaded: images.status === FolderListModel.Ready && loadedCount === images.count
+        readonly property bool showList: allLoaded && minShown
         readonly property string root: "file://" + Quickshell.env("HOME") + "/Pictures/Wallpapers"
         property var colorsCache: ({})
         property bool animated: true
+        property bool minShown: false
         property bool keyboardActive: false
         property string category: "normal"
         property var categoryList: ["normal", "ascii"]
@@ -131,6 +133,11 @@ Scope {
             category = categoryList[(categoryList.indexOf(category) + step + length) % length];
         }
 
+        function showLoading() {
+            minShown = false;
+            minLoading.restart();
+        }
+
         anchors.bottom: true
         exclusiveZone: 0
         color: "transparent"
@@ -139,27 +146,38 @@ Scope {
         WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         visible: open || content.y < popup.implicitHeight
         onAnimatedChanged: {
+            showLoading();
+
             if (closeTimer.running) {
                 closeTimer.restart();
             }
         }
         onCategoryChanged: {
+            showLoading();
+
             if (closeTimer.running) {
                 closeTimer.restart();
             }
         }
         onOpenChanged: {
             if (open) {
+                showLoading();
                 keyboardActive = true;
                 list.forceActiveFocus();
             }
+        }
+
+        Timer {
+            id: minLoading
+            interval: 600
+            onTriggered: popup.minShown = true
         }
 
         Item {
             visible: false
 
             Repeater {
-                model: images
+                model: popup.visible ? images : null
                 delegate: Image {
                     id: image
                     required property url fileUrl
@@ -351,7 +369,7 @@ Scope {
 
             Text {
                 anchors.centerIn: popupBg
-                visible: !popup.allLoaded
+                visible: !popup.showList
                 text: "Loading " + popup.loadedCount + "/" + images.count
                 font.family: "Monocraft"
                 font.pixelSize: 18
@@ -363,7 +381,7 @@ Scope {
                 id: list
                 focus: true
                 highlightMoveDuration: 150
-                visible: popup.allLoaded
+                contentItem.visible: popup.showList
                 anchors.fill: popupBg
                 anchors.margins: 10
                 anchors.topMargin: 45
