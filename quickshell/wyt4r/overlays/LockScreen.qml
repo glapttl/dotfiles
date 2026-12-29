@@ -65,7 +65,8 @@ Scope {
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim()) {
-                    session.locked = true;
+                    lockScreen.lock();
+                    Quickshell.execDetached(["sh", "-c", "f=$(cat \"$HOME/.cache/wallpaper\" 2>/dev/null); [ -f \"$f\" ] || f=\"$HOME/Pictures/Wallpapers/ascii/asc-girl.png\"; until awww query >/dev/null 2>&1; do sleep 0.1; done; awww img \"$f\" --transition-type none"]);
                 } else {
                     lockScreen.ready = true;
                 }

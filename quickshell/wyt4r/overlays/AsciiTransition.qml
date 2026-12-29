@@ -33,18 +33,6 @@ PanelWindow {
         fillAnim.start();
     }
 
-    Process {
-        running: true
-        command: ["sh", "-c", "m=\"$XDG_RUNTIME_DIR/wallpaper-shown.${NIRI_SOCKET##*/}\"; [ -e \"$m\" ] && exit; rm -f \"$XDG_RUNTIME_DIR\"/wallpaper-shown*; touch \"$m\"; cat \"$HOME/.cache/wallpaper\" 2>/dev/null || echo \"$HOME/Pictures/Wallpapers/ascii/asc-girl.png\""]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (text.trim()) {
-                    Quickshell.execDetached(["sh", "-c", "until awww query >/dev/null 2>&1; do sleep 0.1; done; awww img \"$1\" --transition-type none", "sh", text.trim()]);
-                }
-            }
-        }
-    }
-
     AnimatedImage {
         id: anim
         anchors.fill: parent
