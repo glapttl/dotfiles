@@ -4,7 +4,7 @@ import Quickshell
 import QtQuick
 
 Singleton {
-    id: root
+    id: iconsProvider
 
     function getBatteryIcon(batteryRef) {
         if (!batteryRef.battery.ready) {

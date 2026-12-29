@@ -5,11 +5,13 @@ import Quickshell.Io
 Item {
     id: lockScreenOverlay
     readonly property string file: wallpaper.text().trim() || Quickshell.env("HOME") + "/Pictures/Wallpapers/ascii/asc-girl.png"
+    property alias frame: anim.currentFrame
     property alias underlay: underlayItem.data
     property int failures: 0
     property bool filled: false
     property bool done: false
     property bool leaving: false
+    property bool greeting: false
     signal leave
 
     onFailuresChanged: {
@@ -41,6 +43,7 @@ Item {
         anchors.fill: parent
         source: "file://" + lockScreenOverlay.file
         fillMode: Image.PreserveAspectCrop
+        paused: lockScreenOverlay.leaving
     }
 
     Row {
@@ -122,6 +125,10 @@ Item {
     SequentialAnimation {
         id: outro
 
+        ScriptAction {
+            script: lockScreenOverlay.greeting = true
+        }
+
         NumberAnimation {
             target: effect
             property: "reveal"
@@ -129,15 +136,16 @@ Item {
             duration: 900
         }
 
-        ScriptAction {
-            script: lockScreenOverlay.filled = false
+        PauseAnimation {
+            duration: 1500
         }
 
-        NumberAnimation {
-            target: effect
-            property: "fill"
-            to: 0
-            duration: 900
+        ScriptAction {
+            script: lockScreenOverlay.greeting = false
+        }
+
+        PauseAnimation {
+            duration: 500
         }
 
         ScriptAction {

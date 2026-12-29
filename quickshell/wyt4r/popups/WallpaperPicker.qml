@@ -112,7 +112,9 @@ Scope {
         onTriggered: popup.open = false
     }
 
+    // qmllint disable uncreatable-type
     PanelWindow {
+        // qmllint enable uncreatable-type
         id: popup
         readonly property bool allLoaded: images.status === FolderListModel.Ready && loadedCount === images.count
         readonly property string root: "file://" + Quickshell.env("HOME") + "/Pictures/Wallpapers"
@@ -377,13 +379,17 @@ Scope {
                     }
                 }
                 Keys.onReturnPressed: {
-                    if (currentItem && popup.keyboardActive) {
-                        currentItem.apply();
+                    const cell = currentItem as ImageCell;
+
+                    if (cell && popup.keyboardActive) {
+                        cell.apply();
                     }
                 }
                 Keys.onEnterPressed: {
-                    if (currentItem && popup.keyboardActive) {
-                        currentItem.apply();
+                    const cell = currentItem as ImageCell;
+
+                    if (cell && popup.keyboardActive) {
+                        cell.apply();
                     }
                 }
                 Keys.onEscapePressed: popup.open = false
@@ -396,104 +402,11 @@ Scope {
                         closeTimer.restart();
                     }
                 }
-                delegate: Item {
-                    id: cell
-                    required property url fileUrl
-                    required property string fileName
-                    required property string filePath
-                    property string transition: fileName.startsWith("asc-") ? "grow" : "outer"
-                    property real lift: imageMouseArea.containsMouse || (popup.keyboardActive && cell.ListView.isCurrentItem) ? 8 : 4
-                    function apply() {
-                        popup.keyboardActive = true;
-                        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" > \"$HOME/.cache/wallpaper\"", "sh", cell.filePath]);
-                        asciiFx.start(cell.filePath);
+                delegate: ImageCell {
+                    picker: popup
+                    onChosen: path => {
+                        asciiFx.start(path);
                         popup.open = false;
-                    }
-
-                    width: 200
-                    height: 150
-
-                    Behavior on lift {
-                        NumberAnimation {
-                            duration: 140
-                        }
-                    }
-
-                    ColorQuantizer {
-                        id: quantizer
-                        source: cell.fileUrl
-                        depth: 0
-                        rescaleSize: 64
-                        onColorsChanged: {
-                            if (colors.length > 0) {
-                                popup.colorsCache[cell.fileUrl] = colors[0];
-                            }
-                        }
-                    }
-
-                    BarShadow {
-                        visible: image.status === Image.Ready
-                        shadowOffsetX: image.x + cell.lift
-                        shadowOffsetY: image.y + cell.lift
-                        shadowWidth: image.width
-                        shadowHeight: image.height
-                        shadowColor: quantizer.colors.length > 0 ? quantizer.colors[0] : (popup.colorsCache[cell.fileUrl] ?? "transparent")
-                        border.width: 2
-                        border.color: "#000000"
-                    }
-
-                    Image {
-                        id: image
-                        x: 5
-                        y: 5
-                        width: cell.width - 14
-                        height: cell.height - 14
-                        source: cell.fileUrl
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        sourceSize.width: 400
-                        clip: true
-                    }
-
-                    Rectangle {
-                        visible: image.status === Image.Ready
-                        anchors.left: image.left
-                        anchors.right: image.right
-                        anchors.bottom: image.bottom
-                        height: 24
-                        color: "#aaffffff"
-                        border.width: 2
-                        border.color: "#000000"
-
-                        Text {
-                            id: imageName
-                            font.family: "Monocraft"
-                            font.weight: 900
-                            font.pixelSize: 11
-                            anchors.fill: parent
-                            anchors.margins: 4
-                            text: cell.fileName
-                            color: "#000000"
-                            elide: Text.ElideMiddle
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.fill: image
-                        visible: image.status === Image.Ready
-                        color: "transparent"
-                        border.width: 2
-                        border.color: "#000000"
-                    }
-
-                    MouseArea {
-                        id: imageMouseArea
-                        anchors.fill: image
-                        cursorShape: Qt.PointingHandCursor
-                        hoverEnabled: true
-                        onClicked: cell.apply()
                     }
                 }
             }

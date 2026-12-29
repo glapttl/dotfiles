@@ -53,6 +53,7 @@ Item {
             font.family: "Monocraft"
             font.pixelSize: 14
             font.weight: 900
+            font.letterSpacing: 1.2
         }
 
         Text {

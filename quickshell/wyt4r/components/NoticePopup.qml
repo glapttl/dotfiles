@@ -13,11 +13,13 @@ PopupWindow {
     property string click
     property bool open: false
 
+    // qmllint disable unresolved-type unqualified missing-property
     anchor.window: noticePopup.targetItem.QsWindow.window
     anchor.rect.x: noticePopup.targetItem.QsWindow.window ? (noticePopup.targetItem.QsWindow.window.screen.width - implicitWidth) / 2 : 0
     anchor.rect.y: noticePopup.targetItem.QsWindow.window ? noticePopup.targetItem.QsWindow.window.screen.height - implicitHeight - noticePopup.bottomMargin : 0
     anchor.edges: Edges.Top | Edges.Left
     anchor.gravity: Edges.Bottom | Edges.Right
+    // qmllint enable unresolved-type unqualified missing-property
     implicitWidth: popupLayout.implicitWidth + 32 + noticePopup.shadowSize
     implicitHeight: popupLayout.implicitHeight + 32 + noticePopup.shadowSize
     color: "transparent"
@@ -101,6 +103,7 @@ PopupWindow {
                     font.family: "Monocraft"
                     font.pixelSize: 16
                     font.weight: 900
+                    font.letterSpacing: 1.2
                 }
 
                 Text {

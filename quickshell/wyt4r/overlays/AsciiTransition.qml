@@ -3,7 +3,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
+// qmllint disable uncreatable-type
 PanelWindow {
+    // qmllint enable uncreatable-type
     id: asciiTransition
     property bool redraw: false
     property string file
@@ -37,7 +39,7 @@ PanelWindow {
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim()) {
-                    asciiTransition.start(text.trim(), true);
+                    Quickshell.execDetached(["sh", "-c", "until awww query >/dev/null 2>&1; do sleep 0.1; done; awww img \"$1\" --transition-type none", "sh", text.trim()]);
                 }
             }
         }

@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 import "../components"
+import "../widgets"
 
 Scope {
     id: lockScreen
@@ -14,18 +15,48 @@ Scope {
     property real shadowSize
     property bool unlocking: false
     property bool ready: false
+    property bool messagesGone: true
     property string password: ""
+    property string message: ""
     property int failures: 0
+    function lock() {
+        if (session.locked) {
+            return;
+        }
+
+        lockScreen.unlocking = false;
+        lockScreen.failures = 0;
+        lockScreen.messagesGone = true;
+        lockScreen.password = "";
+        lockScreen.message = "";
+        session.locked = true;
+        lockScreen.lockStarted();
+    }
+    signal lockStarted
+    signal unlocked(int frame)
+
+    IdleMonitor {
+        timeout: 60 * 5
+        respectInhibitors: true
+        onIsIdleChanged: {
+            if (isIdle) {
+                lockScreen.lock();
+            }
+        }
+    }
 
     IpcHandler {
         target: "lock"
 
         function start(): void {
-            lockScreen.unlocking = false;
-            lockScreen.failures = 0;
-            lockScreen.password = "";
-            session.locked = true;
+            lockScreen.lock();
         }
+    }
+
+    Timer {
+        id: unlockDelay
+        interval: 150
+        onTriggered: session.locked = false
     }
 
     Process {
@@ -61,8 +92,10 @@ Scope {
 
             if (success) {
                 lockScreen.unlocking = true;
+                lockScreen.message = "Signing in";
             } else {
                 lockScreen.failures++;
+                lockScreen.message = "Try again";
             }
         }
     }
@@ -102,9 +135,15 @@ Scope {
 
                     anchors.fill: parent
                     leaving: lockScreen.unlocking
+                    onLeavingChanged: {
+                        if (leaving) {
+                            zoom = 1;
+                        }
+                    }
                     onLeave: {
-                        session.locked = false;
+                        unlockDelay.restart();
                         lockScreen.ready = true;
+                        lockScreen.unlocked(lockScreenOverlay.frame);
                     }
                     failures: lockScreen.failures
                     transform: Scale {
@@ -113,69 +152,337 @@ Scope {
                         xScale: lockScreenOverlay.zoom
                         yScale: lockScreenOverlay.zoom
                     }
-                    underlay: Column {
-                        x: clockContainer.x + clockContainer.padding
-                        y: clockContainer.y + clockContainer.height + 10
-                        spacing: 6
+                    underlay: Item {
+                        anchors.fill: parent
 
-                        Repeater {
-                            model: 5
-                            delegate: Item {
-                                id: messagesContainer
-                                required property int index
-                                property real slide: -500
+                        Column {
+                            x: clockContainer.x + clockContainer.padding
+                            y: clockContainer.y + clockContainer.height + 10
+                            spacing: 6
 
-                                width: messages.implicitWidth
-                                height: messages.implicitHeight
-                                transform: Translate {
-                                    x: messagesContainer.slide
+                            Repeater {
+                                id: systemMessages
+                                model: 5
+                                delegate: Item {
+                                    id: messagesContainer
+                                    required property int index
+                                    property real slide: -500
+
+                                    width: messages.implicitWidth
+                                    height: messages.implicitHeight
+                                    transform: Translate {
+                                        x: messagesContainer.slide
+                                    }
+                                    states: State {
+                                        name: "shown"
+                                        when: lockScreenOverlay.done
+
+                                        PropertyChanges {
+                                            messagesContainer.slide: 0
+                                        }
+                                    }
+                                    transitions: [
+                                        Transition {
+                                            to: "shown"
+
+                                            SequentialAnimation {
+                                                PauseAnimation {
+                                                    duration: messagesContainer.index * 100
+                                                }
+
+                                                NumberAnimation {
+                                                    property: "slide"
+                                                    duration: 500
+                                                    easing.type: Easing.OutCubic
+                                                }
+                                            }
+                                        },
+                                        Transition {
+                                            from: "shown"
+
+                                            SequentialAnimation {
+                                                PauseAnimation {
+                                                    duration: (4 - messagesContainer.index) * 100
+                                                }
+
+                                                NumberAnimation {
+                                                    property: "slide"
+                                                    duration: 500
+                                                    easing.type: Easing.InCubic
+                                                }
+                                            }
+                                        }
+                                    ]
+                                    onSlideChanged: {
+                                        if (index === 0) {
+                                            lockScreen.messagesGone = slide <= -500;
+                                        }
+                                    }
+
+                                    SystemMessages {
+                                        id: messages
+                                    }
                                 }
+                            }
+                        }
 
-                                states: State {
-                                    name: "shown"
-                                    when: lockScreenOverlay.done
+                        Rectangle {
+                            id: songContainer
+                            anchors.bottom: parent.bottom
+                            anchors.left: parent.left
+                            anchors.bottomMargin: 30
+                            anchors.leftMargin: 30
+                            width: (songArtContainer.visible ? songArtContainer.width + 16 : 0) + metadata.width + 8
+                            height: songArtContainer.height
+                            color: "transparent"
+                            transform: Translate {
+                                y: lockScreenOverlay.done ? 0 : (songArtContainer.height + 30)
 
-                                    PropertyChanges {
-                                        messagesContainer.slide: 0
+                                Behavior on y {
+                                    NumberAnimation {
+                                        duration: 500
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                id: songArtContainer
+                                property var colorsCache: ({})
+                                property url quantizerSource: ""
+
+                                visible: songArt.status === Image.Ready
+                                width: 150
+                                height: 150
+                                color: "transparent"
+
+                                ColorQuantizer {
+                                    id: quantizer
+                                    source: songArtContainer.quantizerSource
+                                    depth: 0
+                                    rescaleSize: 64
+                                    onColorsChanged: {
+                                        if (colors.length > 0 && songArt.source !== "") {
+                                            const next = Object.assign({}, songArtContainer.colorsCache);
+
+                                            next[songArt.source] = colors[0];
+                                            songArtContainer.colorsCache = next;
+                                        }
                                     }
                                 }
 
-                                transitions: [
-                                    Transition {
-                                        to: "shown"
+                                BarShadow {
+                                    id: songArtShadow
+                                    visible: songArt.status === Image.Ready
+                                    shadowOffsetX: songArt.x + 6
+                                    shadowOffsetY: songArt.y + 6
+                                    barColor: quantizer.colors.length > 0 ? quantizer.colors[0] : (songArtContainer.colorsCache[songArt.source] ?? "transparent")
+                                    shadowWidth: songArt.width
+                                    shadowHeight: songArt.height
+                                    border.width: 2
+                                    border.color: "#000000"
+                                }
 
-                                        SequentialAnimation {
-                                            PauseAnimation {
-                                                duration: messagesContainer.index * 100
-                                            }
+                                Image {
+                                    id: songArt
+                                    anchors.fill: parent
+                                    anchors.margins: 10
+                                    fillMode: Image.PreserveAspectCrop
+                                    cache: false
+                                    sourceSize: Qt.size(260, 260)
+                                    asynchronous: true
+                                    source: lockScreen.mprisRef.activePlayer?.trackArtUrl ?? ""
+                                    onStatusChanged: {
+                                        if (status === Image.Ready && source !== "") {
+                                            const link = source.toString();
 
-                                            NumberAnimation {
-                                                property: "slide"
-                                                duration: 500
-                                                easing.type: Easing.OutCubic
-                                            }
-                                        }
-                                    },
-                                    Transition {
-                                        from: "shown"
+                                            if (link.startsWith("file://")) {
+                                                songArtContainer.quantizerSource = source;
+                                            } else {
+                                                const tmpPath = "/tmp/qs-cover-" + Qt.md5(link) + ".png";
 
-                                        SequentialAnimation {
-                                            PauseAnimation {
-                                                duration: (4 - messagesContainer.index) * 100
-                                            }
-
-                                            NumberAnimation {
-                                                property: "slide"
-                                                duration: 500
-                                                easing.type: Easing.InCubic
+                                                songArt.grabToImage(function (result) {
+                                                    if (result.saveToFile(tmpPath)) {
+                                                        songArtContainer.quantizerSource = "file://" + tmpPath;
+                                                    }
+                                                });
                                             }
                                         }
                                     }
-                                ]
-
-                                SystemMessages {
-                                    id: messages
                                 }
+
+                                Rectangle {
+                                    anchors.fill: songArt
+                                    visible: songArt.status === Image.Ready
+                                    color: "transparent"
+                                    border.width: 2
+                                    border.color: "#000000"
+                                }
+                            }
+
+                            Column {
+                                id: metadata
+                                anchors.left: songArtContainer.visible ? songArtContainer.right : parent.left
+                                anchors.leftMargin: 10
+                                anchors.verticalCenter: songArtContainer.verticalCenter
+                                width: 320
+                                spacing: 8
+                                visible: (lockScreen.mprisRef.activePlayer?.trackTitle ?? "") !== ""
+
+                                TextOutline {
+                                    width: parent.width
+                                    text: lockScreen.mprisRef.activePlayer?.trackTitle ?? ""
+                                    color: "#ffffff"
+                                    font.pixelSize: 20
+                                    font.family: "Monocraft"
+                                    font.weight: 900
+                                    elide: Text.ElideRight
+                                    font.letterSpacing: 1.2
+                                }
+
+                                TextOutline {
+                                    width: parent.width
+                                    text: lockScreen.mprisRef.activePlayer?.trackArtist ?? ""
+                                    color: Qt.darker("#ffffff", 1.2)
+                                    font.family: "Monocraft"
+                                    font.weight: 900
+                                    font.pixelSize: 16
+                                    elide: Text.ElideRight
+                                    visible: text !== ""
+                                    font.letterSpacing: 1.2
+                                }
+
+                                TextOutline {
+                                    width: parent.width
+                                    text: lockScreen.mprisRef.activePlayer?.trackAlbum ?? ""
+                                    color: Qt.darker("#ffffff", 1.4)
+                                    font.family: "Monocraft"
+                                    font.weight: 900
+                                    font.pixelSize: 16
+                                    elide: Text.ElideRight
+                                    visible: text !== ""
+                                    font.letterSpacing: 1.2
+                                }
+                            }
+                        }
+
+                        Item {
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            anchors.rightMargin: 30
+                            anchors.bottomMargin: 30
+                            width: inputBg.width
+                            height: inputBg.height
+                            transform: Translate {
+                                y: lockScreenOverlay.done ? 0 : 100
+
+                                Behavior on y {
+                                    NumberAnimation {
+                                        duration: 500
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
+                            }
+
+                            BarShadow {
+                                id: inputShadow
+                                shadowOffsetX: lockScreen.shadowSize
+                                shadowOffsetY: lockScreen.shadowSize
+                                barColor: lockScreen.barColor
+                                width: inputBg.width
+                                height: inputBg.height
+                                border.width: 2
+                                border.color: "#000000"
+                            }
+
+                            Rectangle {
+                                id: inputBg
+                                width: Math.max(220, Math.min(input.contentWidth + 20, 400))
+                                height: 35
+                                color: lockScreen.barColor
+                                border.width: 2
+                                border.color: "#000000"
+
+                                TextOutline {
+                                    anchors.centerIn: parent
+                                    visible: input.text === ""
+                                    text: lockScreen.message ? lockScreen.message : "Enter password"
+                                    color: "#ffffff"
+                                    font.family: "Monocraft"
+                                    font.pixelSize: 12
+                                    font.letterSpacing: 1.2
+                                }
+
+                                TextInput {
+                                    id: input
+                                    anchors.fill: parent
+                                    horizontalAlignment: TextInput.AlignHCenter
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    focus: true
+                                    clip: true
+                                    cursorDelegate: Item {}
+                                    passwordCharacter: "■"
+                                    font.letterSpacing: 4
+                                    echoMode: TextInput.Password
+                                    readOnly: pam.active || !lockScreenOverlay.done
+                                    text: lockScreen.password
+                                    onTextEdited: lockScreen.password = text
+                                    onAccepted: {
+                                        if (text !== "" && !pam.active) {
+                                            pam.start();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        LyricsWidget {
+                            id: lyricsWidget
+                            player: lockScreen.mprisRef.activePlayer
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.right: parent.right
+                            anchors.rightMargin: 30
+                            width: parent.width * 0.5
+                            open: lockScreenOverlay.done && !lockScreen.unlocking
+                        }
+
+                        Rectangle {
+                            id: clockContainer
+                            property int padding: 18
+
+                            anchors.top: parent.top
+                            anchors.left: parent.left
+                            anchors.leftMargin: 30
+                            anchors.topMargin: 30
+                            color: "transparent"
+                            width: metrics.tightBoundingRect.width + padding * 2
+                            height: metrics.tightBoundingRect.height + padding * 2
+                            transform: Translate {
+                                y: lockScreenOverlay.done ? 0 : -(clockText.height + 30 + clockContainer.padding * 2)
+
+                                Behavior on y {
+                                    NumberAnimation {
+                                        duration: 500
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
+                            }
+
+                            TextMetrics {
+                                id: metrics
+                                font: clockText.font
+                                text: clockText.text
+                            }
+
+                            TextOutline {
+                                id: clockText
+                                x: clockContainer.padding - metrics.tightBoundingRect.x
+                                y: clockContainer.padding - (baselineOffset + metrics.tightBoundingRect.y)
+                                text: Qt.formatTime(clock.date, "hh:mm")
+                                color: "#ffffff"
+                                font.family: "Monocraft"
+                                font.pixelSize: 120
+                                font.weight: 900
                             }
                         }
                     }
@@ -186,11 +493,11 @@ Scope {
                 anchors.centerIn: parent
                 width: welcomeText.implicitWidth + 32
                 height: welcomeText.implicitHeight + 24
-                opacity: lockScreen.unlocking && lockScreenOverlay.filled ? 1 : 0
+                opacity: lockScreenOverlay.greeting && lockScreen.messagesGone && !lyricsWidget.visible ? 1 : 0
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: 250
+                        duration: 500
                     }
                 }
 
@@ -202,243 +509,7 @@ Scope {
                     font.family: "Monocraft"
                     font.pixelSize: 60
                     font.capitalization: Font.AllUppercase
-                }
-            }
-
-            Rectangle {
-                id: clockContainer
-                property int padding: 18
-
-                anchors.top: parent.top
-                anchors.left: parent.left
-                anchors.leftMargin: 30
-                anchors.topMargin: 30
-                color: "transparent"
-                width: metrics.tightBoundingRect.width + padding * 2
-                height: metrics.tightBoundingRect.height + padding * 2
-                transform: Translate {
-                    y: lockScreenOverlay.done ? 0 : -(clockText.height + 30 + clockContainer.padding * 2)
-
-                    Behavior on y {
-                        NumberAnimation {
-                            duration: 500
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-                }
-
-                TextMetrics {
-                    id: metrics
-                    font: clockText.font
-                    text: clockText.text
-                }
-
-                TextOutline {
-                    id: clockText
-                    x: clockContainer.padding - metrics.tightBoundingRect.x
-                    y: clockContainer.padding - (baselineOffset + metrics.tightBoundingRect.y)
-                    text: Qt.formatTime(clock.date, "hh:mm")
-                    color: "#ffffff"
-                    font.family: "Monocraft"
-                    font.pixelSize: 120
-                    font.weight: 900
-                }
-            }
-
-            Rectangle {
-                id: songContainer
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.bottomMargin: 30
-                anchors.leftMargin: 30
-                width: (songArtContainer.visible ? songArtContainer.width + 16 : 0) + metadata.width + 8
-                height: songArtContainer.height
-                color: "transparent"
-                transform: Translate {
-                    y: lockScreenOverlay.done ? 0 : (songArtContainer.height + 30)
-
-                    Behavior on y {
-                        NumberAnimation {
-                            duration: 500
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-                }
-
-                Rectangle {
-                    id: songArtContainer
-                    property var colorsCache: ({})
-                    property url quantizerSource: ""
-
-                    visible: songArt.status === Image.Ready
-                    width: 150
-                    height: 150
-                    color: "transparent"
-
-                    ColorQuantizer {
-                        id: quantizer
-                        source: songArtContainer.quantizerSource
-                        depth: 0
-                        rescaleSize: 64
-                        onColorsChanged: {
-                            if (colors.length > 0 && songArt.source !== "") {
-                                const next = Object.assign({}, songArtContainer.colorsCache);
-
-                                next[songArt.source] = colors[0];
-                                songArtContainer.colorsCache = next;
-                            }
-                        }
-                    }
-
-                    BarShadow {
-                        id: songArtShadow
-                        visible: songArt.status === Image.Ready
-                        shadowOffsetX: songArt.x + 6
-                        shadowOffsetY: songArt.y + 6
-                        barColor: quantizer.colors.length > 0 ? quantizer.colors[0] : (songArtContainer.colorsCache[songArt.source] ?? "transparent")
-                        shadowWidth: songArt.width
-                        shadowHeight: songArt.height
-                        border.width: 2
-                        border.color: "#000000"
-                    }
-
-                    Image {
-                        id: songArt
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        fillMode: Image.PreserveAspectCrop
-                        cache: false
-                        sourceSize: Qt.size(260, 260)
-                        asynchronous: true
-                        source: lockScreen.mprisRef.activePlayer?.trackArtUrl ?? ""
-                        onStatusChanged: {
-                            if (status === Image.Ready && source !== "") {
-                                const link = source.toString();
-
-                                if (link.startsWith("file://")) {
-                                    songArtContainer.quantizerSource = source;
-                                } else {
-                                    const tmpPath = "/tmp/qs-cover-" + Qt.md5(link) + ".png";
-
-                                    songArt.grabToImage(function (result) {
-                                        if (result.saveToFile(tmpPath)) {
-                                            songArtContainer.quantizerSource = "file://" + tmpPath;
-                                        }
-                                    });
-                                }
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.fill: songArt
-                        visible: songArt.status === Image.Ready
-                        color: "transparent"
-                        border.width: 2
-                        border.color: "#000000"
-                    }
-                }
-
-                Column {
-                    id: metadata
-                    anchors.left: songArtContainer.visible ? songArtContainer.right : parent.left
-                    anchors.leftMargin: 10
-                    anchors.verticalCenter: songArtContainer.verticalCenter
-                    width: 320
-                    spacing: 8
-                    visible: (lockScreen.mprisRef.activePlayer?.trackTitle ?? "") !== ""
-
-                    TextOutline {
-                        width: parent.width
-                        text: lockScreen.mprisRef.activePlayer?.trackTitle ?? ""
-                        color: "#ffffff"
-                        font.pixelSize: 20
-                        font.family: "Monocraft"
-                        font.weight: 900
-                        elide: Text.ElideRight
-                    }
-
-                    TextOutline {
-                        width: parent.width
-                        text: lockScreen.mprisRef.activePlayer?.trackArtist ?? ""
-                        color: Qt.darker("#ffffff", 1.2)
-                        font.family: "Monocraft"
-                        font.weight: 900
-                        font.pixelSize: 16
-                        elide: Text.ElideRight
-                        visible: text !== ""
-                    }
-
-                    TextOutline {
-                        width: parent.width
-                        text: lockScreen.mprisRef.activePlayer?.trackAlbum ?? ""
-                        color: Qt.darker("#ffffff", 1.4)
-                        font.family: "Monocraft"
-                        font.weight: 900
-                        font.pixelSize: 16
-                        elide: Text.ElideRight
-                        visible: text !== ""
-                    }
-                }
-            }
-
-            Item {
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.rightMargin: 30
-                anchors.bottomMargin: 30
-                width: inputBg.width
-                height: inputBg.height
-                transform: Translate {
-                    y: lockScreenOverlay.done ? 0 : 100
-
-                    Behavior on y {
-                        NumberAnimation {
-                            duration: 500
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-                }
-
-                BarShadow {
-                    id: inputShadow
-                    shadowOffsetX: lockScreen.shadowSize
-                    shadowOffsetY: lockScreen.shadowSize
-                    barColor: lockScreen.barColor
-                    width: inputBg.width
-                    height: inputBg.height
-                    border.width: 2
-                    border.color: "#000000"
-                }
-
-                Rectangle {
-                    id: inputBg
-                    width: Math.max(220, Math.min(input.contentWidth + 20, 400))
-                    height: 35
-                    color: lockScreen.barColor
-                    border.width: 2
-                    border.color: "#000000"
-
-                    TextInput {
-                        id: input
-                        anchors.fill: parent
-                        horizontalAlignment: TextInput.AlignHCenter
-                        verticalAlignment: TextInput.AlignVCenter
-                        focus: true
-                        clip: true
-                        cursorDelegate: Item {}
-                        passwordCharacter: "■"
-                        font.letterSpacing: 4
-                        echoMode: TextInput.Password
-                        readOnly: pam.active || !lockScreenOverlay.done
-                        text: lockScreen.password
-                        onTextEdited: lockScreen.password = text
-                        onAccepted: {
-                            if (text !== "" && !pam.active) {
-                                pam.start();
-                            }
-                        }
-                    }
+                    font.letterSpacing: 1.2
                 }
             }
         }

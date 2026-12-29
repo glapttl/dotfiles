@@ -21,6 +21,7 @@ Text {
             textFormat: textOutline.textFormat
             font: textOutline.font
             elide: textOutline.elide
+            wrapMode: textOutline.wrapMode
             horizontalAlignment: textOutline.horizontalAlignment
             verticalAlignment: textOutline.verticalAlignment
             color: textOutline.outlineColor

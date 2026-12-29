@@ -19,7 +19,9 @@ Scope {
         onNotification: notif => notif.tracked = true
     }
 
+    // qmllint disable uncreatable-type
     PanelWindow {
+        // qmllint enable uncreatable-type
         id: notificationWidget
         anchors.top: true
         anchors.right: true
@@ -27,7 +29,7 @@ Scope {
         color: "transparent"
         implicitWidth: notification.cardWidth + notification.shadowSize + notification.rightMargin
         implicitHeight: Math.max(1, list.implicitHeight + notification.topMargin)
-        visible: notificationServer.trackedNotifications.values.length > 0
+        visible: cards.count > 0
         mask: Region {
             item: list
         }
@@ -41,6 +43,7 @@ Scope {
             spacing: 8
 
             Repeater {
+                id: cards
                 model: notificationServer.trackedNotifications
                 delegate: Item {
                     id: card
@@ -120,6 +123,7 @@ Scope {
                                 font.family: "Monocraft"
                                 font.pixelSize: 14
                                 font.weight: 900
+                                font.letterSpacing: 1.2
                             }
 
                             Item {
@@ -152,6 +156,7 @@ Scope {
                                         elide: Text.ElideRight
                                         font.family: "Monocraft"
                                         font.pixelSize: 14
+                                        font.letterSpacing: 1.2
                                     }
                                 }
                             }

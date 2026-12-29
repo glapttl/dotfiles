@@ -1,11 +1,14 @@
 pragma ComponentBehavior: Bound
 
 import Quickshell
+import QtQuick
 
 ShellRoot {
     id: root
+    readonly property Bar bar: barLoader.item as Bar
 
     LazyLoader {
+        id: barLoader
         active: lockScreen.ready
 
         Bar {
@@ -39,5 +42,36 @@ ShellRoot {
         barColor: "#ffffff"
         mprisRef: Mpris
         shadowSize: 6
+    }
+
+    WindowReveal {
+        id: windowReveal
+
+        onFinished: {
+            if (root.bar) {
+                root.bar.revealing = false;
+            }
+
+            Quickshell.execDetached(["notify-send", "Session Unlocked", "Successfully logging in as " + Quickshell.env("USER")]);
+        }
+    }
+
+    Connections {
+        target: lockScreen
+        function onLockStarted() {
+            if (root.bar) {
+                root.bar.hideContent();
+            }
+        }
+
+        function onUnlocked(frame) {
+            if (root.bar) {
+                root.bar.revealing = true;
+                root.bar.hideContent();
+                root.bar.showContent();
+            }
+
+            windowReveal.start(frame);
+        }
     }
 }

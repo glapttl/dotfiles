@@ -1,9 +1,7 @@
-import Quickshell
 import QtQuick
 
 TextOutline {
     id: systemMessages
-
     property var messages: ["SESSION LOCKED", "AWAITING AUTHENTICATION", "NO SIGNAL LOST", "AUTHENTICATION REQUIRED", "ESTABLISHING SECURE SESSION", "ACCESS RESTRICTED", "SYSTEM IDLE"]
     property int minInterval: 4000
     property int maxInterval: 12000

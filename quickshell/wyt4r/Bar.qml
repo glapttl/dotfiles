@@ -1,18 +1,31 @@
 pragma ComponentBehavior: Bound
 
 import Quickshell
+import Quickshell.Wayland
 import QtQuick
 import Niri
 
+// qmllint disable uncreatable-type
 PanelWindow {
+    // qmllint enable uncreatable-type
     id: bar
     property real shadowSize: 6
     property color barColor: "#ffffff"
+    property bool revealing: false
+    function hideContent() {
+        slideIn.stop();
+        slide.y = -50;
+    }
+    function showContent() {
+        slideIn.restart();
+    }
 
-    aboveWindows: false
+    WlrLayershell.layer: revealing ? WlrLayer.Overlay : WlrLayer.Bottom
     anchors.top: true
     visible: !niri.overview.isOpen
+    // qmllint disable unresolved-type missing-property
     margins.top: 14
+    // qmllint enable unresolved-type missing-property
     implicitHeight: 32 + shadowSize
     implicitWidth: 1350 + shadowSize
     color: "transparent"
@@ -76,12 +89,18 @@ PanelWindow {
         width: parent.width
         height: parent.height
         transform: Translate {
-            NumberAnimation on y {
-                from: -50
-                to: 0
-                duration: 500
-                easing.type: Easing.OutCubic
-            }
+            id: slide
+        }
+
+        NumberAnimation {
+            id: slideIn
+            target: slide
+            property: "y"
+            from: -50
+            to: 0
+            duration: 500
+            easing.type: Easing.OutCubic
+            running: true
         }
 
         ClockWidget {

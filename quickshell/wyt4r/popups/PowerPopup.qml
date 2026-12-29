@@ -22,11 +22,13 @@ Scope {
         id: popup
         property bool open: powerPopup.open
 
+        // qmllint disable unresolved-type unqualified missing-property
         anchor.window: powerPopup.target.QsWindow.window
         anchor.rect.x: powerPopup.target.QsWindow.window ? (powerPopup.target.QsWindow.window.screen.width - implicitWidth) / 2 : 0
         anchor.rect.y: powerPopup.target.QsWindow.window ? (powerPopup.target.QsWindow.window.screen.height - implicitHeight) / 2 : 0
         anchor.edges: Edges.Top | Edges.Left
         anchor.gravity: Edges.Bottom | Edges.Right
+        // qmllint enable unresolved-type unqualified missing-property
         implicitWidth: popupItem.implicitWidth + 32 + powerPopup.shadowSize
         implicitHeight: popupItem.implicitHeight + 32 + powerPopup.shadowSize
         color: "transparent"
