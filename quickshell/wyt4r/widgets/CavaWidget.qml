@@ -11,7 +11,7 @@ Item {
     property var cavaRef
 
     width: cavaContent.implicitWidth + 16 + shadowSize
-    height: cavaContent.implicitHeight + 16 + shadowSize
+    height: 32 + shadowSize
 
     BarShadow {
         id: cavaShadow

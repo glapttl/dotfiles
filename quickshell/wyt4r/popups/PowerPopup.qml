@@ -136,7 +136,7 @@ Scope {
                             }
 
                             Text {
-                                text: "󰩈"
+                                text: "\u2603\ufe0e"
                                 color: "#ffffff"
                                 font.family: "Monocraft"
                                 font.pixelSize: 25
@@ -205,7 +205,7 @@ Scope {
                             }
 
                             Text {
-                                text: ""
+                                text: "\u2602\ufe0e"
                                 color: "#ffffff"
                                 font.family: "Monocraft"
                                 font.pixelSize: 25
@@ -279,7 +279,7 @@ Scope {
                             }
 
                             Text {
-                                text: "󰚌"
+                                text: "\u2620"
                                 color: "#ffffff"
                                 font.family: "Monocraft"
                                 font.pixelSize: 26
@@ -348,7 +348,7 @@ Scope {
                             }
 
                             Text {
-                                text: "󰜉"
+                                text: "\u21c4"
                                 color: "#ffffff"
                                 font.family: "Monocraft"
                                 font.pixelSize: 30

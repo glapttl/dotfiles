@@ -42,6 +42,9 @@ PanelWindow {
         source: "file://" + wall.text().trim()
         fillMode: Image.PreserveAspectCrop
         paused: true
+        cache: false
+        sourceSize.height: picture.height
+        sourceSize.width: picture.width
     }
 
     Row {

@@ -16,7 +16,7 @@ Item {
     property var volumeRef
 
     width: systemContent.implicitWidth + 16 + shadowSize
-    height: systemContent.implicitHeight + 12 + shadowSize
+    height: 32 + shadowSize
 
     BarShadow {
         id: systemShadow
@@ -55,11 +55,15 @@ Item {
             spacing: 10
 
             Text {
+                id: brightnessText
                 text: Icons.getBrightnessIcon(systemWidget.brightnessRef)
                 color: "#000000"
                 font.family: "Monocraft"
                 font.pixelSize: 15
                 font.weight: 900
+                transform: Translate {
+                    y: brightnessText.text === "\u2601" ? 2 : -1
+                }
             }
 
             Text {
@@ -71,7 +75,7 @@ Item {
             }
 
             Text {
-                text: systemWidget.volumeRef.muted ? "" : Icons.getVolumeIcon(systemWidget.volumeRef)
+                text: systemWidget.volumeRef.muted ? "\u26CF" : Icons.getVolumeIcon(systemWidget.volumeRef)
                 color: "#000000"
                 font.family: "Monocraft"
                 font.pixelSize: 15

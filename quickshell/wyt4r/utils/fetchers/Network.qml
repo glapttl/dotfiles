@@ -9,13 +9,13 @@ Singleton {
     readonly property var activeDevice: Networking.devices.values.find(device => device.connected)
     readonly property string icon: {
         if (Networking.backend !== NetworkBackendType.NetworkManager) {
-            return "󰤭";
+            return "\u263a";
         }
 
         if (!activeDevice) {
-            return "󰤯";
+            return "\u26c8\ufe0e";
         }
 
-        return activeDevice.type === DeviceType.Wifi ? "󰤨" : "󰈀";
+        return activeDevice.type === DeviceType.Wifi ? "\u263b" : "\u263b";
     }
 }

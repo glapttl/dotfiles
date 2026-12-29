@@ -216,7 +216,7 @@ Scope {
                                     ]
                                     onSlideChanged: {
                                         if (index === 0) {
-                                            lockScreen.messagesGone = slide <= -500;
+                                            lockScreen.messagesGone = slide <= -300;
                                         }
                                     }
 

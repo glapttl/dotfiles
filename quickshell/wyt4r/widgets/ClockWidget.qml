@@ -12,7 +12,7 @@ Item {
     property SystemClock clockRef
 
     width: clockContent.implicitWidth + 16 + shadowSize
-    height: clockContent.implicitHeight + 16 + shadowSize
+    height: 32 + shadowSize
 
     BarShadow {
         id: clockShadow

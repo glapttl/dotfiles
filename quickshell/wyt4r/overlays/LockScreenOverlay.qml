@@ -44,6 +44,9 @@ Item {
         source: "file://" + lockScreenOverlay.file
         fillMode: Image.PreserveAspectCrop
         paused: lockScreenOverlay.leaving
+        sourceSize.height: anim.height
+        sourceSize.width: anim.width
+        cache: false
     }
 
     Row {

@@ -1,57 +1,55 @@
+import Quickshell
+import Quickshell.Io
 import QtQuick
 import "../components/"
 
 Column {
     id: lyricsWidget
     readonly property bool shown: open && ready
+    readonly property bool ready: lines.length > 0
     property var player
     property var lines: []
     property int current: -1
-    property bool ready: false
     property bool open: true
     property string key: player?.trackTitle ? player.trackTitle + "\n" + (player.trackArtist ?? "") : ""
     function load() {
-        ready = false;
+        fetch.running = false;
+        lines = [];
+        current = -1;
 
         if (!key) {
             return;
         }
 
-        const wanted = key;
-        const xhr = new XMLHttpRequest();
+        const artist = (player.trackArtist ?? "").replace(/ - Topic$/, "");
 
-        xhr.onreadystatechange = () => {
-            if (xhr.readyState !== XMLHttpRequest.DONE) {
-                return;
+        fetch.command = [Quickshell.env("HOME") + "/.local/bin/syncedlyrics", player.trackTitle + " " + artist, "-p", "Lrclib", "NetEase", "--synced-only", "-o", "/tmp/qs-lyrics.lrc"];
+        fetch.running = true;
+    }
+
+    Process {
+        id: fetch
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const parsed = text.split("\n").map(line => {
+                    const message = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
+
+                    return message ? {
+                        time: Number(message[1]) * 60 + Number(message[2]),
+                        text: message[3]
+                    } : null;
+                }).filter(Boolean);
+
+                if (parsed.length && parsed[0].time > 1) {
+                    parsed.unshift({
+                        time: 0,
+                        text: "♪"
+                    });
+                }
+
+                lyricsWidget.lines = parsed;
             }
-
-            if (xhr.status !== 200 || wanted !== lyricsWidget.key) {
-                return;
-            }
-
-            const found = JSON.parse(xhr.responseText).filter(r => r.syncedLyrics);
-
-            if (!found.length) {
-                return;
-            }
-
-            const length = lyricsWidget.player?.length ?? 0;
-
-            found.sort((a, b) => Math.abs(a.duration - length) - Math.abs(b.duration - length));
-            lyricsWidget.current = -1;
-            lyricsWidget.lines = found[0].syncedLyrics.split("\n").map(line => {
-                const m = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
-
-                return m ? {
-                    time: Number(m[1]) * 60 + Number(m[2]),
-                    text: m[3]
-                } : null;
-            }).filter(Boolean);
-            lyricsWidget.ready = lyricsWidget.lines.length > 0;
-        };
-
-        xhr.open("GET", "https://lrclib.net/api/search?track_name=" + encodeURIComponent(player.trackTitle) + "&artist_name=" + encodeURIComponent((player.trackArtist ?? "").replace(/ - Topic$/, "")));
-        xhr.send();
+        }
     }
 
     spacing: 6
@@ -108,13 +106,17 @@ Column {
             }
         }
     }
-    onKeyChanged: load()
-    Component.onCompleted: load()
+    onKeyChanged: {
+        lines = [];
+        current = -1;
+        delay.restart();
+    }
+    Component.onCompleted: delay.restart()
 
-    Behavior on opacity {
-        NumberAnimation {
-            duration: 400
-        }
+    Timer {
+        id: delay
+        interval: 800
+        onTriggered: lyricsWidget.load()
     }
 
     Timer {
@@ -143,8 +145,8 @@ Column {
         model: lyricsWidget.lines
         currentIndex: Math.max(lyricsWidget.current, 0)
         highlightRangeMode: ListView.StrictlyEnforceRange
-        preferredHighlightBegin: (currentItem?.height ?? 0) + spacing
-        preferredHighlightEnd: preferredHighlightBegin + (currentItem?.height ?? 0)
+        preferredHighlightBegin: 36
+        preferredHighlightEnd: 72
         highlightMoveDuration: 350
         highlightMoveVelocity: -1
         delegate: TextOutline {

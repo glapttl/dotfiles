@@ -12,6 +12,7 @@ PanelWindow {
     property real shadowSize: 6
     property color barColor: "#ffffff"
     property bool revealing: false
+    property bool overview: niri.overview.isOpen
     function hideContent() {
         slideIn.stop();
         slide.y = -50;
@@ -20,15 +21,23 @@ PanelWindow {
         slideIn.restart();
     }
 
-    WlrLayershell.layer: revealing ? WlrLayer.Overlay : WlrLayer.Bottom
+    WlrLayershell.layer: revealing ? WlrLayer.Overlay : WlrLayer.Top
     anchors.top: true
-    visible: !niri.overview.isOpen
     // qmllint disable unresolved-type missing-property
     margins.top: 14
     // qmllint enable unresolved-type missing-property
     implicitHeight: 32 + shadowSize
     implicitWidth: 1350 + shadowSize
     color: "transparent"
+    onOverviewChanged: {
+        if (overview) {
+            slideIn.stop();
+            slideOut.restart();
+        } else {
+            slideOut.stop();
+            slideIn.restart();
+        }
+    }
     mask: Region {
         Region {
             x: clockWidget.x
@@ -101,6 +110,15 @@ PanelWindow {
             duration: 500
             easing.type: Easing.OutCubic
             running: true
+        }
+
+        NumberAnimation {
+            id: slideOut
+            target: slide
+            property: "y"
+            to: -50
+            duration: 500
+            easing.type: Easing.InCubic
         }
 
         ClockWidget {

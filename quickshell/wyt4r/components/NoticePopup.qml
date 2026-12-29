@@ -168,7 +168,7 @@ PopupWindow {
                         }
 
                         Text {
-                            text: "󰄬"
+                            text: "\u2714\ufe0e"
                             color: "#ffffff"
                             font.family: "Monocraft"
                             font.pixelSize: 24
@@ -237,7 +237,7 @@ PopupWindow {
                         }
 
                         Text {
-                            text: "󰜺"
+                            text: "\u274c\ufe0e"
                             color: "#ffffff"
                             font.family: "Monocraft"
                             font.pixelSize: 20

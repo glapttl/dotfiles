@@ -14,45 +14,35 @@ Singleton {
         let battery = Math.round(batteryRef.battery.percentage * 100);
 
         if (batteryRef.isCharging) {
-            return "󰂄";
-        } else if (battery > 80) {
-            return "󰁹";
-        } else if (battery > 60) {
-            return "󰂁";
-        } else if (battery > 40) {
-            return "󰁾";
-        } else if (battery > 20) {
-            return "󰁼";
+            return "\u26a1\ufe0e";
+        } else if (battery > 50) {
+            return "\u2614\ufe0e";
         } else {
-            return "󰂎";
+            return "\u26c8\ufe0e";
         }
     }
 
     function getVolumeIcon(volumeRef) {
         let volume = Math.round(volumeRef.level * 100);
 
-        if (volume > 80) {
-            return "";
-        } else if (volume > 40) {
-            return "";
+        if (volume > 60) {
+            return "\u266B";
+        } else if (volume > 30) {
+            return "\u266A";
         } else {
-            return "";
+            return "\u2669";
         }
     }
 
     function getBrightnessIcon(brightnessRef) {
         let brightness = brightnessRef.level;
 
-        if (brightness > 80) {
-            return "󰃠";
-        } else if (brightness > 60) {
-            return "󰃟";
-        } else if (brightness > 40) {
-            return "󰃞";
-        } else if (brightness > 20) {
-            return "󰃜";
+        if (brightness > 60) {
+            return "\u2600";
+        } else if (brightness > 30) {
+            return "\u2601";
         } else {
-            return "󰃚";
+            return "\u26c8\ufe0e";
         }
     }
 }

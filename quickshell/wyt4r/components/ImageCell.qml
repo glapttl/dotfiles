@@ -57,8 +57,10 @@ Item {
         source: cell.fileUrl
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        sourceSize.width: 400
+        sourceSize.width: image.width
+        sourceSize.height: image.height
         clip: true
+        cache: false
     }
 
     Rectangle {

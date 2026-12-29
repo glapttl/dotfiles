@@ -67,11 +67,14 @@ Item {
         anchors.centerIn: powerBg
 
         Text {
-            text: "󰐥"
+            text: "\u2693\ufe0e"
             color: "#000000"
             font.family: "Monocraft"
-            font.pixelSize: 20
+            font.pixelSize: 16
             font.weight: 900
+            transform: Translate {
+                y: -1
+            }
         }
     }
 

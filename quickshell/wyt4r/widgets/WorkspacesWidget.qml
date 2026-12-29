@@ -11,7 +11,7 @@ Item {
     property var niriRef
 
     width: workspacesContent.implicitWidth + 16 + shadowSize
-    height: workspacesContent.implicitHeight + 16 + shadowSize
+    height: 32 + shadowSize
 
     BarShadow {
         id: workspacesShadow

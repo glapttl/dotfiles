@@ -52,7 +52,7 @@ ShellRoot {
                 root.bar.revealing = false;
             }
 
-            Quickshell.execDetached(["notify-send", "Session Unlocked", "Successfully logging in as " + Quickshell.env("USER")]);
+            Quickshell.execDetached(["notify-send", "Session Unlocked", "Successfully logged in as " + Quickshell.env("USER")]);
         }
     }
 

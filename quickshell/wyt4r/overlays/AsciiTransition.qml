@@ -39,6 +39,9 @@ PanelWindow {
         source: asciiTransition.file ? "file://" + asciiTransition.file : ""
         fillMode: Image.PreserveAspectCrop
         playing: asciiTransition.visible
+        sourceSize.height: anim.height
+        sourceSize.width: anim.width
+        cache: false
     }
 
     Row {

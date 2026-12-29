@@ -161,6 +161,7 @@ Scope {
             Repeater {
                 model: images
                 delegate: Image {
+                    id: image
                     required property url fileUrl
                     property bool counted: false
 
@@ -174,7 +175,9 @@ Scope {
                     source: fileUrl
                     asynchronous: true
                     fillMode: Image.PreserveAspectCrop
-                    sourceSize.width: 400
+                    sourceSize.width: image.width
+                    sourceSize.height: image.height
+                    cache: false
 
                     onStatusChanged: check()
                     Component.onCompleted: check()
