@@ -46,7 +46,6 @@ ShellRoot {
 
     WindowReveal {
         id: windowReveal
-
         onFinished: {
             if (root.bar) {
                 root.bar.revealing = false;

@@ -59,6 +59,7 @@ Item {
                         id: model
                         required property var modelData
 
+                        visible: modelData.name !== ""
                         width: modelData.isFocused ? 32 : 12
                         height: 10
                         color: modelData.isFocused ? "#ffffff" : "#000000"
