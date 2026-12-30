@@ -1,27 +1,44 @@
 import QtQuick
+import QtMultimedia
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 
 // qmllint disable uncreatable-type
 PanelWindow {
     // qmllint enable uncreatable-type
     id: asciiTransition
+    readonly property bool isVideo: file.toLowerCase().endsWith(".mp4")
     property bool redraw: false
+    property bool running: false
+    property bool started: false
     property string file
+    signal covered(string path)
+    function begin() {
+        if (!running || started) {
+            return;
+        }
+
+        started = true;
+        fillAnim.start();
+    }
+
+    Timer {
+        id: fallback
+        interval: 800
+        onTriggered: asciiTransition.begin()
+    }
 
     anchors.top: true
     anchors.bottom: true
     anchors.left: true
     anchors.right: true
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Background
+    WlrLayershell.layer: WlrLayer.Bottom
     mask: Region {}
     color: "transparent"
-    visible: false
-
+    visible: true
     function start(path, draw = false) {
-        if (visible) {
+        if (running) {
             return;
         }
 
@@ -29,17 +46,44 @@ PanelWindow {
         file = path;
         effect.fill = 0;
         effect.reveal = 0;
-        visible = true;
-        fillAnim.start();
+        started = false;
+        running = true;
+
+        if (isVideo) {
+            clip.play();
+            fallback.restart();
+        } else {
+            begin();
+        }
     }
 
-    AnimatedImage {
-        id: anim
+    Item {
+        id: media
         anchors.fill: parent
-        source: asciiTransition.file ? "file://" + asciiTransition.file : ""
-        fillMode: Image.PreserveAspectCrop
-        playing: asciiTransition.visible
-        cache: false
+
+        Image {
+            anchors.fill: parent
+            visible: !asciiTransition.isVideo
+            source: asciiTransition.running && !asciiTransition.isVideo && asciiTransition.file ? "file://" + asciiTransition.file : ""
+            fillMode: Image.PreserveAspectCrop
+            cache: false
+        }
+
+        Video {
+            id: clip
+            anchors.fill: parent
+            visible: asciiTransition.isVideo
+            source: asciiTransition.running && asciiTransition.isVideo ? "file://" + asciiTransition.file : ""
+            fillMode: VideoOutput.PreserveAspectCrop
+            loops: MediaPlayer.Infinite
+            muted: true
+            autoPlay: true
+            onPositionChanged: {
+                if (position > 0) {
+                    asciiTransition.begin();
+                }
+            }
+        }
     }
 
     Row {
@@ -70,7 +114,7 @@ PanelWindow {
 
     ShaderEffectSource {
         id: frames
-        sourceItem: anim
+        sourceItem: media
         hideSource: true
     }
 
@@ -85,6 +129,7 @@ PanelWindow {
 
         anchors.fill: parent
         fragmentShader: Qt.resolvedUrl("../shaders/ascii.frag.qsb")
+        visible: asciiTransition.started
     }
 
     NumberAnimation {
@@ -94,14 +139,9 @@ PanelWindow {
         to: 1
         duration: 2350
         onFinished: {
-            setter.command = ["sh", "-c", "until awww query >/dev/null 2>&1; do sleep 0.1; done; awww img \"$1\" --transition-type none", "sh", asciiTransition.file];
-            setter.running = true;
+            asciiTransition.covered(asciiTransition.file);
+            revealAnim.start();
         }
-    }
-
-    Process {
-        id: setter
-        onExited: revealAnim.start()
     }
 
     SequentialAnimation {
@@ -120,11 +160,12 @@ PanelWindow {
 
         ScriptAction {
             script: {
-                asciiTransition.visible = false;
+                asciiTransition.started = false;
+                asciiTransition.running = false;
 
                 const name = asciiTransition.file.split("/").pop();
                 const folder = name.startsWith("asc-") ? "ascii/" : "normal/";
-                const animated = name.endsWith(".gif") ? "[animated]" : "";
+                const animated = name.endsWith(".mp4") ? "[animated]" : "";
 
                 !redraw && Quickshell.execDetached(["notify-send", "Wallpaper Picker " + animated, "Changed to " + folder + name]);
             }

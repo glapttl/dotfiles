@@ -1,3 +1,4 @@
+//@ pragma Env QT_LOGGING_RULES=qt.multimedia.*=false;quickshell.service.pam*=false
 pragma ComponentBehavior: Bound
 
 import Quickshell
@@ -6,6 +7,10 @@ import QtQuick
 ShellRoot {
     id: root
     readonly property Bar bar: barLoader.item as Bar
+
+    WallpaperOverlay {
+        id: wallpaperOverlay
+    }
 
     LazyLoader {
         id: barLoader
@@ -34,6 +39,10 @@ ShellRoot {
             id: wallpaperPicker
             barColor: "#ffffff"
             shadowSize: 6
+            onApplied: path => {
+                wallpaperOverlay.path = path;
+                wallpaperOverlay.resume();
+            }
         }
     }
 
@@ -47,6 +56,8 @@ ShellRoot {
     WindowReveal {
         id: windowReveal
         onFinished: {
+            wallpaperOverlay.resume();
+
             if (root.bar) {
                 root.bar.revealing = false;
             }
@@ -57,6 +68,12 @@ ShellRoot {
 
     Connections {
         target: lockScreen
+        function onPrepareReveal(shot, frame) {
+            wallpaperOverlay.paused = true;
+            wallpaperOverlay.seekTo(frame);
+            windowReveal.prepare(shot);
+        }
+
         function onLockStarted() {
             if (root.bar) {
                 root.bar.hideContent();
@@ -70,7 +87,7 @@ ShellRoot {
                 root.bar.showContent();
             }
 
-            windowReveal.start(file, frame);
+            windowReveal.reveal();
         }
     }
 }

@@ -27,7 +27,7 @@ Item {
 
     ColorQuantizer {
         id: quantizer
-        source: cell.fileUrl
+        source: cell.picker.colorsCache[cell.fileUrl] ? "" : cell.picker.preview(cell.fileUrl)
         depth: 0
         rescaleSize: 64
         onColorsChanged: {
@@ -43,7 +43,7 @@ Item {
         shadowOffsetY: image.y + cell.lift
         shadowWidth: image.width
         shadowHeight: image.height
-        shadowColor: quantizer.colors.length > 0 ? quantizer.colors[0] : (cell.picker.colorsCache[cell.fileUrl] ?? "transparent")
+        shadowColor: cell.picker.colorsCache[cell.fileUrl] ?? (quantizer.colors.length > 0 ? quantizer.colors[0] : "transparent")
         border.width: 2
         border.color: "#000000"
     }
@@ -54,12 +54,12 @@ Item {
         y: 5
         width: cell.width - 14
         height: cell.height - 14
-        source: cell.fileUrl
+        source: cell.picker.preview(cell.fileUrl)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         sourceSize.width: image.width
         sourceSize.height: image.height
-        cache: false
+        cache: true
         clip: true
     }
 

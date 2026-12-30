@@ -22,5 +22,6 @@ WallpaperPicker 1.0 popups/WallpaperPicker.qml
 AsciiTransition 1.0 overlays/AsciiTransition.qml
 WindowReveal 1.0 overlays/WindowReveal.qml
 LockScreen 1.0 overlays/LockScreen.qml
+WallpaperOverlay 1.0 overlays/WallpaperOverlay.qml
 LockScreenOverlay 1.0 overlays/LockScreenOverlay.qml
 NotificationHandler 1.0 handlers/NotificationHandler.qml

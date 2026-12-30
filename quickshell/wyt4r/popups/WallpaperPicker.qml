@@ -10,9 +10,10 @@ import "../overlays"
 
 Scope {
     id: wallpaperPicker
-    readonly property bool changing: asciiFx.visible
+    readonly property bool changing: asciiFx.running
     property real shadowSize
     property color barColor
+    signal applied(string path)
     component Tab: Rectangle {
         id: tab
         property alias cursorShape: tabMouseArea.cursorShape
@@ -95,6 +96,7 @@ Scope {
 
     AsciiTransition {
         id: asciiFx
+        onCovered: path => wallpaperPicker.applied(path)
     }
 
     IpcHandler {
@@ -107,7 +109,7 @@ Scope {
 
     Timer {
         id: closeTimer
-        interval: 3000
+        interval: 6000
         running: popup.open && !contentHover.hovered
         onTriggered: popup.open = false
     }
@@ -123,10 +125,24 @@ Scope {
         property bool animated: true
         property bool minShown: false
         property bool keyboardActive: false
+        property bool thumbsReady: false
         property string category: "normal"
         property var categoryList: ["normal", "ascii"]
         property bool open: false
         property int loadedCount: 0
+        function preview(url) {
+            if (!thumbsReady) {
+                return "";
+            }
+
+            const string = url.toString();
+
+            if (!string.toLowerCase().endsWith(".mp4")) {
+                return string;
+            }
+
+            return "file://" + Quickshell.env("HOME") + "/.cache/wallthumbs/" + string.split("/").pop() + ".jpg";
+        }
         function cycle(step) {
             const length = categoryList.length;
 
@@ -134,6 +150,7 @@ Scope {
         }
 
         function showLoading() {
+            loadedCount = 0;
             minShown = false;
             minLoading.restart();
         }
@@ -161,7 +178,12 @@ Scope {
         }
         onOpenChanged: {
             if (open) {
-                showLoading();
+                if (!allLoaded) {
+                    showLoading();
+                } else {
+                    minShown = true;
+                }
+
                 keyboardActive = true;
                 list.forceActiveFocus();
             }
@@ -169,15 +191,21 @@ Scope {
 
         Timer {
             id: minLoading
-            interval: 600
+            interval: 300
             onTriggered: popup.minShown = true
+        }
+
+        Process {
+            running: true
+            command: ["bash", "-c", 'mkdir -p ~/.cache/wallthumbs; cd ~/Pictures/Wallpapers || exit; ' + 'for f in */*.mp4; do [ -e "$f" ] || continue; t=~/.cache/wallthumbs/"${f##*/}".jpg; ' + '[ "$t" -nt "$f" ] || ffmpeg -nostdin -v error -y -i "$f" -frames:v 1 -vf scale=480:-2 "$t"; done']
+            onExited: popup.thumbsReady = true
         }
 
         Item {
             visible: false
 
             Repeater {
-                model: popup.visible ? images : null
+                model: images
                 delegate: Image {
                     id: image
                     required property url fileUrl
@@ -190,19 +218,15 @@ Scope {
                         }
                     }
 
-                    source: fileUrl
+                    width: 186
+                    source: popup.preview(fileUrl)
                     asynchronous: true
-                    cache: false
+                    cache: true
                     fillMode: Image.PreserveAspectCrop
-                    sourceSize.width: image.width
-                    sourceSize.height: image.height
+                    sourceSize.width: width
+                    sourceSize.height: height
                     onStatusChanged: check()
                     Component.onCompleted: check()
-                    Component.onDestruction: {
-                        if (counted) {
-                            popup.loadedCount--;
-                        }
-                    }
                 }
             }
         }
@@ -216,7 +240,7 @@ Scope {
         FolderListModel {
             id: images
             folder: popup.category === "normal" ? popup.root + "/normal" : popup.root + "/" + popup.category
-            nameFilters: popup.animated ? ["*.gif"] : ["*.png", "*.jpg", "*.jpeg", "*.webp"]
+            nameFilters: popup.animated ? ["*.mp4"] : ["*.png", "*.jpg", "*.jpeg", "*.webp"]
             caseSensitive: false
             showDirs: false
         }

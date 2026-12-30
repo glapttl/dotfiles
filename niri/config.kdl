@@ -71,7 +71,6 @@ hotkey-overlay {
 }
 
 screenshot-path "~/Pictures/Screenshots/screenshot-%Y-%m-%d %H-%M-%S.png"
-spawn-sh-at-startup "awww-daemon --no-cache &"
 spawn-sh-at-startup "qs -c wyt4r -d"
 
 animations {
@@ -91,7 +90,7 @@ animations {
 }
 
 layer-rule {
-    match namespace="^awww-daemon$"
+    match namespace="^wallpaper$"
     place-within-backdrop true
 }
 

@@ -1,18 +1,26 @@
 import QtQuick
+import QtMultimedia
 import Quickshell
 import Quickshell.Io
 
 Item {
     id: lockScreenOverlay
     readonly property string file: wallpaper.text().trim() || Quickshell.env("HOME") + "/Pictures/Wallpapers/ascii/asc-girl.png"
-    property alias frame: anim.currentFrame
+    readonly property bool isVideo: file.toLowerCase().endsWith(".mp4")
+    readonly property int frame: clip.position
     property alias underlay: underlayItem.data
     property int failures: 0
     property bool filled: false
     property bool done: false
     property bool leaving: false
     property bool greeting: false
+    signal prepare(var shot, int frame)
     signal leave(string file, int frame)
+    function seekTo(value) {
+        if (isVideo) {
+            clip.seek(value);
+        }
+    }
 
     onFailuresChanged: {
         if (failures > 0) {
@@ -29,6 +37,14 @@ Item {
         effect.visible = true;
         effect.reveal = true;
         effect.fill = true;
+
+        if (isVideo) {
+            clip.pause();
+        }
+
+        const last = frame;
+
+        media.grabToImage(result => lockScreenOverlay.prepare(result, last));
         outro.start();
     }
 
@@ -38,13 +54,29 @@ Item {
         blockLoading: true
     }
 
-    AnimatedImage {
-        id: anim
+    Item {
+        id: media
         anchors.fill: parent
-        source: "file://" + lockScreenOverlay.file
-        fillMode: Image.PreserveAspectCrop
-        paused: lockScreenOverlay.leaving
-        cache: false
+
+        Image {
+            id: picture
+            anchors.fill: parent
+            visible: !lockScreenOverlay.isVideo
+            source: lockScreenOverlay.isVideo ? "" : "file://" + lockScreenOverlay.file
+            fillMode: Image.PreserveAspectCrop
+            cache: false
+        }
+
+        Video {
+            id: clip
+            anchors.fill: parent
+            visible: lockScreenOverlay.isVideo
+            source: lockScreenOverlay.isVideo ? "file://" + lockScreenOverlay.file : ""
+            fillMode: VideoOutput.PreserveAspectCrop
+            loops: MediaPlayer.Infinite
+            muted: true
+            autoPlay: true
+        }
     }
 
     Row {
@@ -75,7 +107,7 @@ Item {
 
     ShaderEffectSource {
         id: frames
-        sourceItem: anim
+        sourceItem: media
         hideSource: !lockScreenOverlay.filled
     }
 

@@ -6,22 +6,37 @@ import Quickshell.Wayland
 PanelWindow {
     // qmllint enable uncreatable-type
     id: cover
-    property int pendingFrame: 0
     property bool filled: false
-    property bool pendingStart: false
-    property bool wallpaperPlaying: false
+    property bool loaded: false
+    property bool revealRequested: false
+    property var shot
     signal finished
-    function start(path, frame) {
+    signal revealStarted
+    function prepare(result) {
         anim.stop();
-        pendingFrame = frame;
-        pendingStart = true;
-        wallpaperPlaying = false;
+        loaded = false;
+        revealRequested = false;
+        shot = result;
         filled = true;
         effect.fill = 1;
         effect.reveal = 0;
         visible = true;
-        picture.source = "";
-        picture.source = "file://" + path;
+        picture.source = result.url;
+    }
+
+    function reveal() {
+        revealRequested = true;
+        maybeStart();
+    }
+
+    function maybeStart() {
+        if (!revealRequested || !loaded) {
+            return;
+        }
+
+        revealRequested = false;
+        revealStarted();
+        anim.restart();
     }
 
     anchors.top: true
@@ -34,26 +49,14 @@ PanelWindow {
     color: "transparent"
     visible: false
 
-    AnimatedImage {
+    Image {
         id: picture
         anchors.fill: parent
-        fillMode: Image.PreserveAspectCrop
-        paused: !cover.wallpaperPlaying
-        cache: false
         onStatusChanged: {
-            if (status === Image.Ready && cover.pendingStart) {
-                if (frameCount > 0) {
-                    currentFrame = Math.max(0, Math.min(cover.pendingFrame, frameCount - 1));
-                }
-
-                cover.pendingStart = false;
-                cover.wallpaperPlaying = true;
-                anim.restart();
-            }
-
-            if (status === Image.Error) {
-                console.warn("Failed to load transition wallpaper:", source);
-            }
+            if (status !== Image.Ready && status !== Image.Error)
+                return;
+            cover.loaded = true;
+            cover.maybeStart();
         }
     }
 
@@ -105,6 +108,10 @@ PanelWindow {
     SequentialAnimation {
         id: anim
 
+        PauseAnimation {
+            duration: 200
+        }
+
         NumberAnimation {
             target: effect
             property: "reveal"
@@ -114,7 +121,6 @@ PanelWindow {
 
         ScriptAction {
             script: {
-                cover.wallpaperPlaying = false;
                 cover.visible = false;
                 cover.finished();
             }
