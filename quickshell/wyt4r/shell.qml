@@ -46,11 +46,14 @@ ShellRoot {
         }
     }
 
-    LockScreen {
-        id: lockScreen
-        barColor: "#ffffff"
-        mprisRef: Mpris
-        shadowSize: 6
+    LazyLoader {
+        active: lockScreen.ready
+
+        AppLauncher {
+            id: appLauncher
+            barColor: "#ffffff"
+            shadowSize: 6
+        }
     }
 
     WindowReveal {
@@ -64,6 +67,13 @@ ShellRoot {
 
             Quickshell.execDetached(["notify-send", "Session Unlocked", "Successfully logged in as " + Quickshell.env("USER")]);
         }
+    }
+
+    LockScreen {
+        id: lockScreen
+        barColor: "#ffffff"
+        mprisRef: Mpris
+        shadowSize: 6
     }
 
     Connections {

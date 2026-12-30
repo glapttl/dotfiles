@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Pam
 import "../components"
 import "../widgets"
+import "../utils/fetchers"
 
 Scope {
     id: lockScreen
@@ -229,11 +230,75 @@ Scope {
                         }
 
                         Rectangle {
+                            id: visualizerContainer
+                            width: songContainer.width
+                            height: visualizer.height
+                            anchors.bottom: songContainer.top
+                            anchors.left: songContainer.left
+                            anchors.bottomMargin: 20
+                            visible: songContainer.width > 0
+                            color: "transparent"
+                            transform: Translate {
+                                x: lockScreenOverlay.done ? 0 : -(songContainer.width + 60)
+
+                                Behavior on x {
+                                    NumberAnimation {
+                                        duration: 500
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
+                            }
+
+                            Row {
+                                id: visualizer
+                                readonly property int count: Math.max(2, Math.floor((parent.width + spacing) / (barWidth + spacing)))
+                                property int maxValue: 100
+                                property int barWidth: 20
+
+                                height: 48
+                                spacing: 4
+
+                                Repeater {
+                                    model: visualizer.count
+
+                                    Rectangle {
+                                        id: visualizerBar
+                                        required property int index
+                                        readonly property real pos: index * (Cava.barCount - 1) / (visualizer.count - 1)
+                                        readonly property real low: Cava.bars[Math.floor(pos)] ?? 0
+                                        readonly property real high: Cava.bars[Math.ceil(pos)] ?? 0
+                                        readonly property real value: low + (high - low) * (pos % 1)
+
+                                        width: visualizer.barWidth
+                                        height: Math.max(5, visualizer.height * Math.min(1, value / visualizer.maxValue))
+                                        anchors.bottom: parent.bottom
+                                        color: "#ffffff"
+                                        border.width: 1
+                                        border.color: "#000000"
+                                        opacity: lockScreenOverlay.done ? 1 : 0
+
+                                        Behavior on opacity {
+                                            SequentialAnimation {
+                                                PauseAnimation {
+                                                    duration: visualizerBar.index * 40
+                                                }
+
+                                                NumberAnimation {
+                                                    duration: 200
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
                             id: songContainer
                             anchors.bottom: parent.bottom
                             anchors.left: parent.left
                             anchors.bottomMargin: 30
-                            anchors.leftMargin: 30
+                            anchors.leftMargin: clockContainer.x + clockContainer.padding
                             width: (songArtContainer.visible ? songArtContainer.width + 16 : 0) + (metadata.visible ? metadata.width + 8 : 0)
                             height: Math.max(songArtContainer.visible ? songArtContainer.height : 0, metadata.visible ? metadata.height : 0)
                             color: "transparent"
@@ -288,8 +353,8 @@ Scope {
                                 Image {
                                     id: songArt
                                     anchors.fill: parent
-                                    anchors.margins: 10
                                     fillMode: Image.PreserveAspectCrop
+                                    anchors.rightMargin: 10
                                     sourceSize: Qt.size(260, 260)
                                     asynchronous: true
                                     cache: false
@@ -368,6 +433,16 @@ Scope {
                             }
                         }
 
+                        LyricsWidget {
+                            id: lyricsWidget
+                            player: lockScreen.mprisRef.activePlayer
+                            anchors.bottom: visualizerContainer.top
+                            anchors.left: visualizerContainer.left
+                            anchors.bottomMargin: 30
+                            width: parent.width * 0.25
+                            open: lockScreenOverlay.done && !lockScreen.unlocking
+                        }
+
                         Item {
                             anchors.right: parent.right
                             anchors.bottom: parent.bottom
@@ -443,16 +518,6 @@ Scope {
                                     }
                                 }
                             }
-                        }
-
-                        LyricsWidget {
-                            id: lyricsWidget
-                            player: lockScreen.mprisRef.activePlayer
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.right: parent.right
-                            anchors.rightMargin: 30
-                            width: parent.width * 0.5
-                            open: lockScreenOverlay.done && !lockScreen.unlocking
                         }
 
                         Rectangle {

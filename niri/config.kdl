@@ -157,10 +157,10 @@ window-rule {
 binds {
     Mod+Return hotkey-overlay-title="Open kitty" { spawn "kitty"; }
     Mod+B hotkey-overlay-title="Open firefox" { spawn "firefox"; }
-    Mod+D hotkey-overlay-title="Open discord" { spawn "discord"; }
+    Mod+D { spawn "qs" "-c" "wyt4r" "ipc" "call" "launcher" "toggle"; }
     Mod+Shift+W hotkey-overlay-title="Open wallpaper picker" { spawn-sh "qs -c wyt4r ipc call picker toggle"; }
     Mod+Shift+S hotkey-overlay-title="Open wallpaper picker" { spawn-sh "qs -c wyt4r ipc call lock start"; }
-    Mod+Alt+R hotkey-overlay-title="Reload quickshell" { spawn-sh "killall qs; qs -c wyt4r -d && notify-send \"Config Reload\" \"Successfully restarted quickshell\""; }
+    Mod+Alt+R hotkey-overlay-title="Reload quickshell" { spawn-sh "qs kill -c wyt4r; qs -c wyt4r -d && sleep 1 && notify-send 'Config Reload' 'Successfully restarted quickshell'"; }
 
     Mod+F3 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.0"; }
     Mod+F2 allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"; }

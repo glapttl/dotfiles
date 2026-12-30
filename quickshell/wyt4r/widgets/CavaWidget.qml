@@ -57,7 +57,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 10
                     color: "#000000"
-                    height: Math.max(20, cavaWidget.cavaRef.bars[index] || 0) / 380 * 45
+                    height: Math.max(25, cavaWidget.cavaRef.bars[index] || 0) / 380 * 45
                 }
             }
 

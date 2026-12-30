@@ -55,14 +55,12 @@ Column {
     spacing: 6
     opacity: 0
     visible: opacity > 0
-    scale: 0.6
     states: State {
         name: "shown"
         when: lyricsWidget.shown
 
         PropertyChanges {
             lyricsWidget.opacity: 1
-            lyricsWidget.scale: 1
         }
     }
     transitions: [
@@ -73,39 +71,23 @@ Column {
                 property: "opacity"
                 duration: 200
             }
-
-            NumberAnimation {
-                property: "scale"
-                duration: 400
-                easing.type: Easing.OutBack
-            }
         },
         Transition {
             from: "shown"
 
-            NumberAnimation {
-                property: "opacity"
-                duration: 200
-                easing.type: Easing.InCubic
-            }
+            SequentialAnimation {
+                PauseAnimation {
+                    duration: 500
+                }
 
-            NumberAnimation {
-                property: "scale"
-                duration: 200
-                easing.type: Easing.InBack
+                NumberAnimation {
+                    property: "opacity"
+                    duration: 200
+                    easing.type: Easing.InCubic
+                }
             }
         }
     ]
-    transform: Translate {
-        y: lyricsWidget.shown ? 0 : 24
-
-        Behavior on y {
-            NumberAnimation {
-                duration: 400
-                easing.type: Easing.OutCubic
-            }
-        }
-    }
     onKeyChanged: {
         lines = [];
         current = -1;
@@ -150,22 +132,69 @@ Column {
         highlightMoveDuration: 350
         highlightMoveVelocity: -1
         delegate: TextOutline {
+            id: lyricLine
             required property int index
             required property var modelData
             readonly property bool active: index === lyricsWidget.current
             readonly property int offset: index - lyrics.currentIndex
+            readonly property int stagger: Math.max(0, Math.min(offset, 2))
+            property real slide: -(lyrics.width + 60)
 
             width: lyrics.width
             text: modelData.text || " "
             textFormat: Text.PlainText
             color: active ? "#ffffff" : Qt.darker("#ffffff", 1.2)
             font.family: "Monocraft"
-            font.pixelSize: 22
+            font.pixelSize: 18
             font.letterSpacing: 1.2
-            horizontalAlignment: Text.AlignHCenter
+            transformOrigin: Item.Left
+            horizontalAlignment: Text.AlignLeft
             wrapMode: Text.Wrap
-            scale: active ? 1 : 16 / 22
-            opacity: offset >= -1 && offset <= 3 ? 1 : 0
+            scale: active ? 1 : 14 / 18
+            opacity: offset >= 0 && offset <= 2 ? 1 : 0
+            transform: Translate {
+                x: lyricLine.slide
+            }
+            states: State {
+                name: "shown"
+                when: lyricsWidget.shown
+
+                PropertyChanges {
+                    lyricLine.slide: 0
+                }
+            }
+            transitions: [
+                Transition {
+                    to: "shown"
+
+                    SequentialAnimation {
+                        PauseAnimation {
+                            duration: lyricLine.stagger * 100
+                        }
+
+                        NumberAnimation {
+                            property: "slide"
+                            duration: 500
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                },
+                Transition {
+                    from: "shown"
+
+                    SequentialAnimation {
+                        PauseAnimation {
+                            duration: (2 - lyricLine.stagger) * 100
+                        }
+
+                        NumberAnimation {
+                            property: "slide"
+                            duration: 500
+                            easing.type: Easing.InCubic
+                        }
+                    }
+                }
+            ]
 
             Behavior on scale {
                 NumberAnimation {

@@ -5,5 +5,14 @@ import Quickshell.Services.Mpris
 
 Singleton {
     id: mpris
-    readonly property MprisPlayer activePlayer: Mpris.players.values.length > 0 ? Mpris.players.values[0] : null
+    readonly property var ignoredBrowsers: ["firefox", "zen", "librewolf", "floorp", "waterfox", "chromium", "chrome", "brave", "vivaldi", "opera", "edge"]
+    readonly property MprisPlayer activePlayer: {
+        const players = Mpris.players.values.filter(player => {
+            const info = `${player.dbusName ?? ""} ${player.identity ?? ""} ${player.desktopEntry ?? ""}`.toLowerCase();
+
+            return !ignoredBrowsers.some(browser => info.includes(browser));
+        });
+
+        return players.length > 0 ? players[0] : null;
+    }
 }

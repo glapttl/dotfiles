@@ -9,9 +9,10 @@ Text {
 
     Repeater {
         model: [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]
-
         delegate: Text {
+            id: textContent
             required property var modelData
+
             x: modelData[0] * textOutline.outline
             y: modelData[1] * textOutline.outline
             z: -1

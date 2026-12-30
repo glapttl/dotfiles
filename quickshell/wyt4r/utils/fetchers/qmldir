@@ -1,0 +1,6 @@
+singleton Volume 1.0 Volume.qml
+singleton Brightness 1.0 Brightness.qml
+singleton Power 1.0 Power.qml
+singleton Network 1.0 Network.qml
+singleton Cava 1.0 Cava.qml
+singleton Mpris 1.0 Mpris.qml

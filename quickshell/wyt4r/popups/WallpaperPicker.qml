@@ -135,13 +135,9 @@ Scope {
                 return "";
             }
 
-            const string = url.toString();
+            const name = url.toString().split("/").slice(-2).join("_");
 
-            if (!string.toLowerCase().endsWith(".mp4")) {
-                return string;
-            }
-
-            return "file://" + Quickshell.env("HOME") + "/.cache/wallthumbs/" + string.split("/").pop() + ".jpg";
+            return "file://" + Quickshell.env("HOME") + "/.cache/wallthumbs/" + name + ".jpg";
         }
         function cycle(step) {
             const length = categoryList.length;
@@ -178,6 +174,8 @@ Scope {
         }
         onOpenChanged: {
             if (open) {
+                thumbs.running = true;
+
                 if (!allLoaded) {
                     showLoading();
                 } else {
@@ -196,8 +194,27 @@ Scope {
         }
 
         Process {
+            id: thumbs
             running: true
-            command: ["bash", "-c", 'mkdir -p ~/.cache/wallthumbs; cd ~/Pictures/Wallpapers || exit; ' + 'for f in */*.mp4; do [ -e "$f" ] || continue; t=~/.cache/wallthumbs/"${f##*/}".jpg; ' + '[ "$t" -nt "$f" ] || ffmpeg -nostdin -v error -y -i "$f" -frames:v 1 -vf scale=480:-2 "$t"; done']
+            command: ["bash", "-c", `
+            mkdir -p ~/.cache/wallthumbs
+            cd ~/Pictures/Wallpapers || exit
+
+            shopt -s nullglob nocaseglob
+            for f in */*.{mp4,png,jpg,jpeg,webp}; do
+              t=~/.cache/wallthumbs/"\${f//\\//_}".jpg
+              [ "$t" -nt "$f" ] && continue
+              ffmpeg -nostdin -v error -y -i "$f" -frames:v 1 -vf scale=480:-2 "$t" && echo new
+            done
+            `]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    if (text !== "") {
+                        popup.thumbsReady = false;
+                        popup.thumbsReady = true;
+                    }
+                }
+            }
             onExited: popup.thumbsReady = true
         }
 
@@ -223,8 +240,6 @@ Scope {
                     asynchronous: true
                     cache: true
                     fillMode: Image.PreserveAspectCrop
-                    sourceSize.width: width
-                    sourceSize.height: height
                     onStatusChanged: check()
                     Component.onCompleted: check()
                 }
@@ -241,6 +256,7 @@ Scope {
             id: images
             folder: popup.category === "normal" ? popup.root + "/normal" : popup.root + "/" + popup.category
             nameFilters: popup.animated ? ["*.mp4"] : ["*.png", "*.jpg", "*.jpeg", "*.webp"]
+            onCountChanged: thumbs.running = true
             caseSensitive: false
             showDirs: false
         }

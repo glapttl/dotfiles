@@ -118,6 +118,13 @@ PanelWindow {
         hideSource: true
     }
 
+    Rectangle {
+        anchors.fill: parent
+        color: "black"
+        visible: asciiTransition.started
+        opacity: Math.min(1, effect.fill * 1.5) * (1 - effect.reveal)
+    }
+
     ShaderEffect {
         id: effect
         property var source: frames

@@ -19,6 +19,7 @@ PowerWidget 1.0 widgets/PowerWidget.qml
 LyricsWidget 1.0 widgets/LyricsWidget.qml
 PowerPopup 1.0 popups/PowerPopup.qml
 WallpaperPicker 1.0 popups/WallpaperPicker.qml
+AppLauncher 1.0 popups/AppLauncher.qml
 AsciiTransition 1.0 overlays/AsciiTransition.qml
 WindowReveal 1.0 overlays/WindowReveal.qml
 LockScreen 1.0 overlays/LockScreen.qml
