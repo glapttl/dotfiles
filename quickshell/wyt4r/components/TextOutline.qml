@@ -24,6 +24,7 @@ Text {
             antialiasing: textOutline.antialiasing
             width: textOutline.width
             height: textOutline.height
+            topPadding: textOutline.topPadding
             text: textOutline.text
             textFormat: textOutline.textFormat
             font: textOutline.font

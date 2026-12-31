@@ -246,8 +246,9 @@ Column {
 
     TextOutline {
         id: offsetText
-        property real slide: -(lyrics.widht + 60)
+        property real slide: -(lyrics.width + 60)
 
+        topPadding: 10
         text: "Offset: " + (lyricsWidget.timeOffset > 0 ? "+" : "") + lyricsWidget.timeOffset.toFixed(1) + "s"
         color: "#ffffff"
         font.family: "Monocraft"

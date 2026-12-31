@@ -392,11 +392,10 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 320
                                 spacing: 8
-                                visible: (lockScreen.mprisRef.activePlayer?.trackTitle ?? "") !== ""
 
                                 TextOutline {
                                     width: parent.width
-                                    text: lockScreen.mprisRef.activePlayer?.trackTitle ?? ""
+                                    text: lockScreen.mprisRef.activePlayer?.trackTitle ?? "Not Playing"
                                     color: "#ffffff"
                                     font.pixelSize: 20
                                     font.family: "Monocraft"
@@ -407,7 +406,7 @@ Scope {
 
                                 TextOutline {
                                     width: parent.width
-                                    text: lockScreen.mprisRef.activePlayer?.trackArtist ?? ""
+                                    text: lockScreen.mprisRef.activePlayer?.trackArtist ?? "No Artist"
                                     color: Qt.darker("#ffffff", 1.2)
                                     font.family: "Monocraft"
                                     font.weight: 900
@@ -419,7 +418,7 @@ Scope {
 
                                 TextOutline {
                                     width: parent.width
-                                    text: lockScreen.mprisRef.activePlayer?.trackAlbum ?? ""
+                                    text: lockScreen.mprisRef.activePlayer?.trackAlbum ?? "No Album"
                                     color: Qt.darker("#ffffff", 1.4)
                                     font.family: "Monocraft"
                                     font.weight: 900
@@ -564,7 +563,7 @@ Scope {
 
                                 Behavior on y {
                                     NumberAnimation {
-                                        duration: 150
+                                        duration: 200
                                         easing.type: Easing.OutCubic
                                     }
                                 }
