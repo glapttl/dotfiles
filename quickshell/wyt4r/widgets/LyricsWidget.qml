@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -7,9 +9,11 @@ Column {
     id: lyricsWidget
     readonly property bool shown: open && ready
     readonly property bool ready: lines.length > 0
+    readonly property bool hovered: lyricsMouseArea.containsMouse
     property var player
     property var lines: []
     property int current: -1
+    property real timeOffset: 0
     property bool open: true
     property string key: player?.trackTitle ? player.trackTitle + "\n" + (player.trackArtist ?? "") : ""
     function load() {
@@ -106,7 +110,7 @@ Column {
         running: lyricsWidget.visible && lyricsWidget.ready
         repeat: true
         onTriggered: {
-            const now = lyricsWidget.player?.position ?? 0;
+            const now = (lyricsWidget.player?.position ?? 0) + lyricsWidget.timeOffset;
             let i = -1;
 
             while (i + 1 < lyricsWidget.lines.length && lyricsWidget.lines[i + 1].time <= now) {
@@ -145,13 +149,13 @@ Column {
             textFormat: Text.PlainText
             color: active ? "#ffffff" : Qt.darker("#ffffff", 1.2)
             font.family: "Monocraft"
-            font.pixelSize: 18
+            font.pixelSize: 20
             font.letterSpacing: 1.2
             leftPadding: prefix.implicitWidth
             transformOrigin: Item.Left
             horizontalAlignment: Text.AlignLeft
             wrapMode: Text.Wrap
-            scale: active ? 1 : 14 / 18
+            scale: active ? 1 : 14 / 20
             opacity: offset >= 0 && offset <= 2 ? 1 : 0
             transform: Translate {
                 x: lyricLine.slide + 4
@@ -224,5 +228,67 @@ Column {
                 }
             }
         }
+
+        MouseArea {
+            id: lyricsMouseArea
+            hoverEnabled: true
+            anchors.fill: lyrics
+            acceptedButtons: Qt.RightButton
+            onClicked: lyricsWidget.timeOffset = 0
+            onWheel: scrollEvent => {
+                const step = scrollEvent.angleDelta.y > 0 ? 0.5 : -0.5;
+
+                lyricsWidget.timeOffset = Math.round((lyricsWidget.timeOffset + step) * 10) / 10;
+                scrollEvent.accepted = true;
+            }
+        }
+    }
+
+    TextOutline {
+        id: offsetText
+        property real slide: -(lyrics.widht + 60)
+
+        text: "Offset: " + (lyricsWidget.timeOffset > 0 ? "+" : "") + lyricsWidget.timeOffset.toFixed(1) + "s"
+        color: "#ffffff"
+        font.family: "Monocraft"
+        font.pixelSize: 12
+        font.letterSpacing: 1.2
+        transform: Translate {
+            x: offsetText.slide + 4
+        }
+        states: State {
+            name: "shown"
+            when: lyricsWidget.shown
+
+            PropertyChanges {
+                offsetText.slide: 0
+            }
+        }
+        transitions: [
+            Transition {
+                to: "shown"
+
+                SequentialAnimation {
+                    PauseAnimation {
+                        duration: 200
+                    }
+
+                    NumberAnimation {
+                        property: "slide"
+                        duration: 500
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            },
+            Transition {
+                from: "shown"
+
+                NumberAnimation {
+                    property: "slide"
+                    duration: 500
+                    easing.type: Easing.InCubic
+                }
+            }
+        ]
     }
 }

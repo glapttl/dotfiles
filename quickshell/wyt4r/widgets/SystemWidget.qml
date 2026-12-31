@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import "../components"
@@ -92,7 +93,14 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: systemWidget.volumeRef.toggleMute()
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: function (mouseEvent) {
+                        if (mouseEvent.button === Qt.LeftButton) {
+                            systemWidget.volumeRef.toggleMute();
+                        } else if (mouseEvent.button === Qt.RightButton) {
+                            Quickshell.execDetached(["sh", "-c", "qs -c wyt4r ipc call control toggle"]);
+                        }
+                    }
                     onWheel: wheel => {
                         systemWidget.volumeRef.changeVolume(wheel.angleDelta.y > 0 ? 0.05 : -0.05);
                     }

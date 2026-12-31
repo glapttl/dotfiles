@@ -23,6 +23,7 @@ ControlPanel 1.0 popups/ControlPanel.qml
 WallpaperPicker 1.0 popups/WallpaperPicker.qml
 AppLauncher 1.0 popups/AppLauncher.qml
 AsciiTransition 1.0 overlays/AsciiTransition.qml
+ScreenshotSelector 1.0 overlays/ScreenshotSelector.qml
 WindowReveal 1.0 overlays/WindowReveal.qml
 LockScreen 1.0 overlays/LockScreen.qml
 WallpaperOverlay 1.0 overlays/WallpaperOverlay.qml

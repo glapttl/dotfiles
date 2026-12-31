@@ -117,6 +117,7 @@ Scope {
 
                 WheelHandler {
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    enabled: !(lyricsWidget.visible && lyricsWidget.hovered)
                     onWheel: event => {
                         const next = lockScreenOverlay.zoom + event.angleDelta.y / 1200;
 
@@ -317,7 +318,6 @@ Scope {
                                 property var colorsCache: ({})
                                 property url quantizerSource: ""
 
-                                visible: songArt.status === Image.Ready
                                 width: 150
                                 height: 150
                                 color: "transparent"
@@ -339,10 +339,9 @@ Scope {
 
                                 BarShadow {
                                     id: songArtShadow
-                                    visible: songArt.status === Image.Ready
                                     shadowOffsetX: songArt.x + 6
                                     shadowOffsetY: songArt.y + 6
-                                    barColor: quantizer.colors.length > 0 ? quantizer.colors[0] : (songArtContainer.colorsCache[songArt.source] ?? "transparent")
+                                    barColor: songArt.status !== Image.Ready ? "#ffffff" : quantizer.colors.length > 0 ? quantizer.colors[0] : (songArtContainer.colorsCache[songArt.source] ?? "transparent")
                                     shadowWidth: songArt.width
                                     shadowHeight: songArt.height
                                     border.width: 2
@@ -357,7 +356,7 @@ Scope {
                                     sourceSize: Qt.size(260, 260)
                                     asynchronous: true
                                     cache: false
-                                    source: lockScreen.mprisRef.activePlayer?.trackArtUrl ?? ""
+                                    source: lockScreen.mprisRef.activePlayer?.trackArtUrl || Qt.resolvedUrl("../assets/album.png")
                                     onStatusChanged: {
                                         if (status === Image.Ready && source !== "") {
                                             const link = source.toString();
@@ -543,6 +542,10 @@ Scope {
                                 }
                             }
 
+                            HoverHandler {
+                                id: clockHover
+                            }
+
                             TextMetrics {
                                 id: metrics
                                 font: clockText.font
@@ -552,12 +555,19 @@ Scope {
                             TextOutline {
                                 id: clockText
                                 x: clockContainer.padding - metrics.tightBoundingRect.x
-                                y: clockContainer.padding - (baselineOffset + metrics.tightBoundingRect.y)
+                                y: clockHover.hovered ? clockContainer.padding - (baselineOffset + metrics.tightBoundingRect.y) - 15 : clockContainer.padding - (baselineOffset + metrics.tightBoundingRect.y)
                                 text: Qt.formatTime(clock.date, "hh:mm")
                                 color: "#ffffff"
                                 font.family: "Monocraft"
                                 font.pixelSize: 120
                                 font.weight: 900
+
+                                Behavior on y {
+                                    NumberAnimation {
+                                        duration: 150
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
                             }
                         }
                     }

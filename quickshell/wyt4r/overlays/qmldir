@@ -3,3 +3,4 @@ LockScreen 1.0 LockScreen.qml
 LockScreenOverlay 1.0 LockScreenOverlay.qml
 WindowReveal 1.0 WindowReveal.qml
 WallpaperOverlay 1.0 WallpaperOverlay.qml
+ScreenshotSelector 1.0 ScreenshotSelector.qml

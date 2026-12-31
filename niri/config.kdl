@@ -29,6 +29,12 @@ output "eDP-1" {
     mode "1366x768@60.016"
 }
 
+gestures {
+  hot-corners {
+    off
+  }
+}
+
 cursor {
     xcursor-theme "dmz-white"
     xcursor-size 32
@@ -72,6 +78,7 @@ hotkey-overlay {
 }
 
 screenshot-path "~/Pictures/Screenshots/screenshot-%Y-%m-%d %H-%M-%S.png"
+spawn-sh-at-startup "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=niri && systemctl --user restart xdg-desktop-portal-gtk xdg-desktop-portal"
 spawn-sh-at-startup "qs -c wyt4r -d"
 
 animations {
@@ -281,7 +288,7 @@ binds {
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
     Mod+W { toggle-column-tabbed-display; }
 
-    Print { screenshot; }
+    Print { spawn-sh "qs -c wyt4r ipc call shot start"; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
 

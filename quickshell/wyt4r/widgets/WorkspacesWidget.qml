@@ -75,12 +75,12 @@ Item {
 
                         MouseArea {
                             anchors.fill: parent
-                            acceptedButtons: Qt.LeftButton || Qt.RightButton
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
                             cursorShape: Qt.PointingHandCursor
                             onClicked: function (mouseEvent) {
                                 if (mouseEvent.button === Qt.LeftButton) {
                                     workspacesWidget.niriRef.focusWorkspaceById(model.modelData.id);
-                                } else {
+                                } else if (mouseEvent.button === Qt.RightButton) {
                                     workspacesWidget.niriRef.closeWorkspaceById(model.modelData.id);
                                 }
                             }

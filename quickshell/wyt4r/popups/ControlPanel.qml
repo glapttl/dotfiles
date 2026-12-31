@@ -25,13 +25,27 @@ Scope {
         property color fill: "#ffffff"
 
         BarShadow {
-            shadowOffsetX: box.shadow
-            shadowOffsetY: box.shadow
-            shadowWidth: face.width
-            shadowHeight: face.height
+            shadowOffsetX: Math.max(0, box.shadow - box.push)
+            shadowOffsetY: Math.max(0, box.shadow - box.push)
+            width: face.width
+            height: face.height
             barColor: box.fill
             border.width: 2
             border.color: "#000000"
+
+            Behavior on shadowOffsetX {
+                NumberAnimation {
+                    duration: 80
+                    easing.type: Easing.OutQuad
+                }
+            }
+
+            Behavior on shadowOffsetY {
+                NumberAnimation {
+                    duration: 80
+                    easing.type: Easing.OutQuad
+                }
+            }
         }
 
         Rectangle {
@@ -62,26 +76,30 @@ Scope {
     component Label: TextOutline {
         property bool inverted: false
 
-        color: inverted ? "#000000" : "#ffffff"
-        outlineColor: inverted ? "#ffffff" : "#000000"
+        color: "#ffffff"
         font.family: "Monocraft"
         font.pixelSize: 12
         font.letterSpacing: 1.2
     }
     component Toggle: Box {
         id: toggle
-        readonly property bool down: area.pressed || hold.running
         property string label
         property bool active: false
         signal clicked
 
         height: 36 + shadow
-        fill: active || down ? "#000000" : "#ffffff"
-        push: down ? shadow : 0
+        fill: toggle.active || area.containsMouse ? "#000000" : "#ffffff"
+        push: area.pressed ? 2 : 0
+
+        Behavior on fill {
+            ColorAnimation {
+                duration: 100
+            }
+        }
 
         Timer {
             id: hold
-            interval: 120
+            interval: 60
         }
 
         Item {
@@ -91,17 +109,15 @@ Scope {
             Label {
                 anchors.centerIn: parent
                 text: toggle.label
-                inverted: toggle.active || toggle.down
+                inverted: toggle.active
             }
 
             MouseArea {
                 id: area
+                hoverEnabled: true
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    hold.restart();
-                    toggle.clicked();
-                }
+                onClicked: toggle.clicked()
             }
         }
     }

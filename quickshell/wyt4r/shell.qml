@@ -12,6 +12,8 @@ ShellRoot {
         id: wallpaperOverlay
     }
 
+    ScreenshotSelector {}
+
     LazyLoader {
         id: barLoader
         active: lockScreen.ready

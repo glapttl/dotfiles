@@ -47,6 +47,12 @@ Item {
         border.width: 2
         border.color: "#000000"
 
+        Behavior on color {
+            ColorAnimation {
+                duration: 100
+            }
+        }
+
         Behavior on x {
             NumberAnimation {
                 duration: 80
