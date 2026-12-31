@@ -167,9 +167,10 @@ PopupWindow {
                             }
                         }
 
-                        Text {
+                        TextOutline {
                             text: "\u2714\ufe0e"
-                            color: "#ffffff"
+                            color: "#000000"
+                            outlineColor: "#ffffff"
                             font.family: "Monocraft"
                             font.pixelSize: 24
                             font.weight: 900
@@ -236,9 +237,10 @@ PopupWindow {
                             }
                         }
 
-                        Text {
+                        TextOutline {
                             text: "\u274c\ufe0e"
-                            color: "#ffffff"
+                            color: "#000000"
+                            outlineColor: "#ffffff"
                             font.family: "Monocraft"
                             font.pixelSize: 20
                             font.weight: 900

@@ -157,7 +157,8 @@ window-rule {
 binds {
     Mod+Return hotkey-overlay-title="Open kitty" { spawn "kitty"; }
     Mod+B hotkey-overlay-title="Open firefox" { spawn "firefox"; }
-    Mod+D { spawn "qs" "-c" "wyt4r" "ipc" "call" "launcher" "toggle"; }
+    Mod+D hotkey-overlay-title="Open app launcher" { spawn "qs" "-c" "wyt4r" "ipc" "call" "launcher" "toggle"; }
+    Mod+M hotkey-overlay-title="Open app launcher" { spawn "qs" "-c" "wyt4r" "ipc" "call" "control" "toggle"; }
     Mod+Shift+W hotkey-overlay-title="Open wallpaper picker" { spawn-sh "qs -c wyt4r ipc call picker toggle"; }
     Mod+Shift+S hotkey-overlay-title="Open wallpaper picker" { spawn-sh "qs -c wyt4r ipc call lock start"; }
     Mod+Alt+R hotkey-overlay-title="Reload quickshell" { spawn-sh "qs kill -c wyt4r; qs -c wyt4r -d && sleep 1 && notify-send 'Config Reload' 'Successfully restarted quickshell'"; }
@@ -167,7 +168,7 @@ binds {
     Mod+F1 allow-when-locked=true { spawn-sh "pactl set-sink-mute @DEFAULT_SINK@ toggle"; }
 
     Mod+F6 allow-when-locked=true { spawn-sh "brightnessctl set -q 5%+"; }
-    Mod+F5 allow-when-locked=true { spawn-sh "brightnessctl set -q 5%-"; }
+    Mod+F5 allow-when-locked=true { spawn-sh "brightnessctl --min-value=1 set -q 5%-"; }
 
     Mod+O repeat=false { toggle-overview; }
     Mod+Q repeat=false { close-window; }

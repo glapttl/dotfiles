@@ -23,10 +23,11 @@ ShellRoot {
     }
 
     LazyLoader {
+        id: notificationLoader
         active: lockScreen.ready
 
         NotificationHandler {
-            id: notification
+            id: notificationHandler
             barColor: "#ffffff"
             shadowSize: 6
         }
@@ -53,6 +54,17 @@ ShellRoot {
             id: appLauncher
             barColor: "#ffffff"
             shadowSize: 6
+        }
+    }
+
+    LazyLoader {
+        active: lockScreen.ready
+
+        ControlPanel {
+            id: controlPanel
+            barColor: "#ffffff"
+            shadowSize: 6
+            notifications: notificationLoader.item
         }
     }
 

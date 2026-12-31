@@ -7,6 +7,10 @@ Text {
     property int outline: 2
     property color outlineColor: "#000000"
 
+    renderType: Text.NativeRendering
+    antialiasing: false
+    font.hintingPreference: Font.PreferFullHinting
+
     Repeater {
         model: [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]
         delegate: Text {
@@ -16,6 +20,8 @@ Text {
             x: modelData[0] * textOutline.outline
             y: modelData[1] * textOutline.outline
             z: -1
+            renderType: textOutline.renderType
+            antialiasing: textOutline.antialiasing
             width: textOutline.width
             height: textOutline.height
             text: textOutline.text

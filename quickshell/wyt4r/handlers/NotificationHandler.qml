@@ -12,6 +12,11 @@ Scope {
     property real cardWidth: 420
     property real topMargin: 8
     property real rightMargin: 14
+    function dismissAll() {
+        for (let i = 0; i < cards.count; i++) {
+            cards.itemAt(i)?.close(true);
+        }
+    }
 
     NotificationServer {
         id: notificationServer

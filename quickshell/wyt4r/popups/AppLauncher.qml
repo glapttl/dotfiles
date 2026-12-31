@@ -242,11 +242,11 @@ Scope {
                 }
             }
 
-            Text {
+            TextOutline {
                 anchors.centerIn: list
                 visible: list.count === 0
                 text: "No apps"
-                color: "#000000"
+                color: "#ffffff"
                 font.family: "Monocraft"
                 font.pixelSize: 12
             }

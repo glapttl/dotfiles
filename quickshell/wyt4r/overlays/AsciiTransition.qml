@@ -2,6 +2,7 @@ import QtQuick
 import QtMultimedia
 import Quickshell
 import Quickshell.Wayland
+import "../components"
 
 // qmllint disable uncreatable-type
 PanelWindow {
@@ -86,30 +87,8 @@ PanelWindow {
         }
     }
 
-    Row {
+    ShaderAtlas {
         id: atlas
-
-        Repeater {
-            model: 9
-            delegate: Text {
-                required property int index
-                width: 10
-                height: 16
-                text: ".:-=+*#%@".charAt(index)
-                color: "white"
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 14
-                font.bold: true
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-        }
-    }
-
-    ShaderEffectSource {
-        id: glyphSource
-        sourceItem: atlas
-        hideSource: true
     }
 
     ShaderEffectSource {
@@ -128,7 +107,7 @@ PanelWindow {
     ShaderEffect {
         id: effect
         property var source: frames
-        property var glyphs: glyphSource
+        property var glyphs: atlas.texture
         property real fill: 0
         property real reveal: 0
         property real glitch: 0

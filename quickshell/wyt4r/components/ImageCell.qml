@@ -77,7 +77,7 @@ Item {
             id: imageName
             font.family: "Monocraft"
             font.weight: 900
-            font.pixelSize: 11
+            font.pixelSize: 12
             anchors.fill: parent
             anchors.margins: 4
             text: cell.fileName

@@ -2,12 +2,13 @@ import QtQuick
 import QtMultimedia
 import Quickshell
 import Quickshell.Io
+import "../components"
 
 Item {
     id: lockScreenOverlay
     readonly property string file: wallpaper.text().trim() || Quickshell.env("HOME") + "/Pictures/Wallpapers/ascii/asc-girl.png"
     readonly property bool isVideo: file.toLowerCase().endsWith(".mp4")
-    readonly property int frame: clip.position
+    readonly property int frame: video.position
     property alias underlay: underlayItem.data
     property int failures: 0
     property bool filled: false
@@ -18,7 +19,7 @@ Item {
     signal leave(string file, int frame)
     function seekTo(value) {
         if (isVideo) {
-            clip.seek(value);
+            video.seek(value);
         }
     }
 
@@ -39,7 +40,7 @@ Item {
         effect.fill = true;
 
         if (isVideo) {
-            clip.pause();
+            video.pause();
         }
 
         const last = frame;
@@ -68,7 +69,7 @@ Item {
         }
 
         Video {
-            id: clip
+            id: video
             anchors.fill: parent
             visible: lockScreenOverlay.isVideo
             source: lockScreenOverlay.isVideo ? "file://" + lockScreenOverlay.file : ""
@@ -79,30 +80,8 @@ Item {
         }
     }
 
-    Row {
+    ShaderAtlas {
         id: atlas
-
-        Repeater {
-            model: 9
-            delegate: Text {
-                required property int index
-                width: 10
-                height: 16
-                text: ".:-=+*#%@".charAt(index)
-                color: "white"
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 14
-                font.bold: true
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-        }
-    }
-
-    ShaderEffectSource {
-        id: glyphSource
-        sourceItem: atlas
-        hideSource: true
     }
 
     ShaderEffectSource {
@@ -119,7 +98,7 @@ Item {
     ShaderEffect {
         id: effect
         property var source: frames
-        property var glyphs: glyphSource
+        property var glyphs: atlas.texture
         property real glitch: 0
         property real fill: 0
         property real reveal: 0
