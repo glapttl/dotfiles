@@ -14,6 +14,8 @@ Scope {
     property real shadowSize
     property color barColor
     property var notifications
+    property var weeks: []
+    property string total: "calculating..."
     property bool wifiTarget: false
     component Box: Item {
         id: box
@@ -150,6 +152,25 @@ Scope {
         }
     }
 
+    Process {
+        id: github
+        command: ["gh", "api", "graphql", "-f", "query={viewer{contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{contributionLevel}}}}}}"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (!text.trim()) {
+                    return;
+                }
+
+                const calendar = JSON.parse(text).data?.viewer.contributionsCollection.contributionCalendar;
+
+                if (calendar) {
+                    controlPanel.total = calendar.totalContributions;
+                    controlPanel.weeks = calendar.weeks.slice(-26);
+                }
+            }
+        }
+    }
+
     Timer {
         id: wifiSettle
         interval: 1500
@@ -179,6 +200,7 @@ Scope {
 
             if (open) {
                 content.forceActiveFocus();
+                github.running = true;
             }
         }
 
@@ -191,6 +213,16 @@ Scope {
             x: slide * popup.width
             y: 0
             Keys.onEscapePressed: popup.open = false
+
+            HoverHandler {
+                id: contentHover
+            }
+
+            Timer {
+                interval: 6000
+                running: popup.open && !contentHover.hovered
+                onTriggered: popup.open = false
+            }
 
             Behavior on slide {
                 NumberAnimation {
@@ -246,9 +278,55 @@ Scope {
                                     Networking.wifiEnabled = controlPanel.wifiTarget;
                                 } else if (modelData === "Dismiss") {
                                     controlPanel.notifications?.dismissAll();
-                                    Quickshell.execDetached(["sh", "-c", "notify-send \"Clear Notifications\" \"All notifications have been cleared\""])
+                                    Quickshell.execDetached(["sh", "-c", "notify-send \"Clear Notifications\" \"All notifications have been cleared\""]);
                                 } else {
                                     Volume.toggleMute();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Box {
+                    width: column.width
+                    height: 134 + shadow
+                    shadow: controlPanel.shadowSize
+
+                    Label {
+                        x: 10
+                        y: 8
+                        text: "GitHub: " + controlPanel.total
+                    }
+
+                    Row {
+                        x: 10
+                        y: 28
+                        spacing: 2
+
+                        Repeater {
+                            model: controlPanel.weeks
+                            delegate: Column {
+                                id: week
+                                required property var modelData
+                                spacing: 2
+
+                                Repeater {
+                                    model: week.modelData.contributionDays
+                                    delegate: Rectangle {
+                                        required property var modelData
+
+                                        width: 12
+                                        height: 12
+                                        color: ({
+                                                NONE: "#ffffff",
+                                                FIRST_QUARTILE: "#bbbbbb",
+                                                SECOND_QUARTILE: "#888888",
+                                                THIRD_QUARTILE: "#555555",
+                                                FOURTH_QUARTILE: "#000000"
+                                            })[modelData.contributionLevel]
+                                        border.width: 2
+                                        border.color: "#000000"
+                                    }
                                 }
                             }
                         }

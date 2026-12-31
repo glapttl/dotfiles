@@ -30,6 +30,7 @@ output "eDP-1" {
 }
 
 cursor {
+    xcursor-theme "dmz-white"
     xcursor-size 32
 }
 

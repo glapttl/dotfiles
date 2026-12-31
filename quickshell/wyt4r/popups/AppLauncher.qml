@@ -80,6 +80,17 @@ Scope {
             height: popup.contentHeight
             y: -slide * height
 
+            HoverHandler {
+                id: contentHover
+            }
+
+            Timer {
+                id: closeTimer
+                interval: 6000
+                running: popup.open && !contentHover.hovered
+                onTriggered: popup.open = false
+            }
+
             Behavior on height {
                 NumberAnimation {
                     duration: 150
@@ -147,7 +158,13 @@ Scope {
                     font.pixelSize: 12
                     font.letterSpacing: 1.2
                     cursorDelegate: Item {}
-                    onTextChanged: list.currentIndex = 0
+                    onTextChanged: {
+                        list.currentIndex = 0;
+
+                        if (closeTimer.running) {
+                            closeTimer.restart();
+                        }
+                    }
                     onAccepted: popup.launch(popup.apps[list.currentIndex])
                     Keys.onEscapePressed: popup.open = false
                     Keys.onUpPressed: list.decrementCurrentIndex()
@@ -238,6 +255,11 @@ Scope {
                             onPositionChanged: list.currentIndex = row.index
                             onClicked: popup.launch(row.modelData)
                         }
+                    }
+                }
+                onCurrentIndexChanged: {
+                    if (closeTimer.running) {
+                        closeTimer.restart();
                     }
                 }
             }
