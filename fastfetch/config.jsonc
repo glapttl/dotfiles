@@ -69,6 +69,35 @@
       "format": "{pretty-name} {version}",
       "keyColor": "white"
     },
-    "break"
+    {
+      "type": "shell",
+      "key": "  shl",
+      "format": "{pretty-name} {version}",
+      "keyColor": "white"
+    },
+    {
+      "type": "packages",
+      "key": "  pkg",
+      "keyColor": "white"
+    },
+    {
+      "type": "disk",
+      "key": "  dsk",
+      "folders": "/",
+      "format": "{size-used} / {size-total}",
+      "keyColor": "white"
+    },
+    {
+      "type": "battery",
+      "key": "  bat",
+      "format": "{capacity} [{status}]",
+      "keyColor": "white"
+    },
+    "break",
+    {
+      "type": "colors",
+      "symbol": "square",
+      "paddingLeft": 2
+    }
   ]
 }
