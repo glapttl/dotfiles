@@ -89,26 +89,26 @@ PopupWindow {
                 spacing: 8
                 Layout.alignment: Qt.AlignHCenter
 
-                Text {
+                TextOutline {
                     text: "["
-                    color: "#000000"
+                    color: "#ffffff"
                     font.family: "Monocraft"
                     font.pixelSize: 16
                     font.weight: 900
                 }
 
-                Text {
+                TextOutline {
                     text: noticePopup.text
-                    color: "#000000"
+                    color: "#ffffff"
                     font.family: "Monocraft"
                     font.pixelSize: 16
                     font.weight: 900
                     font.letterSpacing: 1.2
                 }
 
-                Text {
+                TextOutline {
                     text: "]"
-                    color: "#000000"
+                    color: "#ffffff"
                     font.family: "Monocraft"
                     font.pixelSize: 16
                     font.weight: 900

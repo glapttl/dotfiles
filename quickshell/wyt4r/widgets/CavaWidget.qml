@@ -41,9 +41,9 @@ Item {
         Row {
             spacing: 8
 
-            Text {
+            TextOutline {
                 text: "["
-                color: "#000000"
+                color: "#ffffff"
                 font.family: "Monocraft"
                 font.pixelSize: 16
                 font.weight: 900
@@ -56,14 +56,16 @@ Item {
 
                     anchors.verticalCenter: parent.verticalCenter
                     width: 10
-                    color: "#000000"
+                    color: "#ffffff"
+                    border.width: 2
+                    border.color: "#000000"
                     height: Math.max(25, cavaWidget.cavaRef.bars[index] || 0) / 380 * 45
                 }
             }
 
-            Text {
+            TextOutline {
                 text: "]"
-                color: "#000000"
+                color: "#ffffff"
                 font.family: "Monocraft"
                 font.pixelSize: 16
                 font.weight: 900

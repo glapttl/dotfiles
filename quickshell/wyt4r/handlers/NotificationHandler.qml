@@ -114,8 +114,9 @@ Scope {
                             width: parent.width - 24
                             spacing: 10
 
-                            Text {
+                            TextOutline {
                                 id: title
+                                color: "#ffffff"
                                 width: parent.width
                                 text: card.modelData.summary
                                 textFormat: Text.PlainText
@@ -144,9 +145,9 @@ Scope {
                                     height: summary.implicitHeight + 24
                                     color: "#000000"
 
-                                    Text {
+                                    TextOutline {
                                         id: summary
-                                        color: "#ffffff"
+                                        outlineColor: "#ffffff"
                                         anchors.centerIn: parent
                                         width: parent.width - 24
                                         text: card.modelData.body

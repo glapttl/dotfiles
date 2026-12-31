@@ -73,7 +73,7 @@ Item {
         border.width: 2
         border.color: "#000000"
 
-        Text {
+        TextOutline {
             id: imageName
             font.family: "Monocraft"
             font.weight: 900
@@ -81,7 +81,7 @@ Item {
             anchors.fill: parent
             anchors.margins: 4
             text: cell.fileName
-            color: "#000000"
+            color: "#ffffff"
             elide: Text.ElideMiddle
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

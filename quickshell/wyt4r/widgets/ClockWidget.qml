@@ -39,26 +39,26 @@ Item {
         anchors.centerIn: clockBg
         spacing: 10
 
-        Text {
+        TextOutline {
             text: "["
-            color: "#000000"
+            color: "#ffffff"
             font.family: "Monocraft"
             font.pixelSize: 16
             font.weight: 900
         }
 
-        Text {
+        TextOutline {
             text: Qt.formatDateTime(clockWidget.clockRef.date, "hh:mm | dd/MM/yy")
-            color: "#000000"
+            color: "#ffffff"
             font.family: "Monocraft"
             font.pixelSize: 14
             font.weight: 900
             font.letterSpacing: 1.2
         }
 
-        Text {
+        TextOutline {
             text: "]"
-            color: "#000000"
+            color: "#ffffff"
             font.family: "Monocraft"
             font.pixelSize: 16
             font.weight: 900

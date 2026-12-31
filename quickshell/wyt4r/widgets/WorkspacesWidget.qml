@@ -41,9 +41,9 @@ Item {
         Row {
             spacing: 10
 
-            Text {
+            TextOutline {
                 text: "["
-                color: "#000000"
+                color: "#ffffff"
                 font.family: "Monocraft"
                 font.pixelSize: 16
                 font.weight: 900
@@ -60,11 +60,11 @@ Item {
                         required property var modelData
 
                         visible: modelData.name !== ""
-                        width: modelData.isFocused ? 32 : 12
+                        width: modelData.isFocused ? 38 : 16
                         height: 10
-                        color: modelData.isFocused ? "#ffffff" : "#000000"
+                        color: "#ffffff"
                         border.color: "#000000"
-                        border.width: modelData.isFocused ? 2 : 0
+                        border.width: 2
 
                         Behavior on width {
                             NumberAnimation {
@@ -88,9 +88,9 @@ Item {
                 }
             }
 
-            Text {
+            TextOutline {
                 text: "]"
-                color: "#000000"
+                color: "#ffffff"
                 font.family: "Monocraft"
                 font.pixelSize: 16
                 font.weight: 900

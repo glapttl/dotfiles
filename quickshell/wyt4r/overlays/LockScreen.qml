@@ -260,8 +260,7 @@ Scope {
 
                                 Repeater {
                                     model: visualizer.count
-
-                                    Rectangle {
+                                    delegate: Rectangle {
                                         id: visualizerBar
                                         required property int index
                                         readonly property real pos: index * (Cava.barCount - 1) / (visualizer.count - 1)
@@ -270,10 +269,10 @@ Scope {
                                         readonly property real value: low + (high - low) * (pos % 1)
 
                                         width: visualizer.barWidth
-                                        height: Math.max(5, visualizer.height * Math.min(1, value / visualizer.maxValue))
+                                        height: Math.max(10, visualizer.height * Math.min(1, value / visualizer.maxValue))
                                         anchors.bottom: parent.bottom
                                         color: "#ffffff"
-                                        border.width: 1
+                                        border.width: 2
                                         border.color: "#000000"
                                         opacity: lockScreenOverlay.done ? 1 : 0
 
@@ -413,7 +412,7 @@ Scope {
                                     color: Qt.darker("#ffffff", 1.2)
                                     font.family: "Monocraft"
                                     font.weight: 900
-                                    font.pixelSize: 16
+                                    font.pixelSize: 18
                                     elide: Text.ElideRight
                                     visible: text !== ""
                                     font.letterSpacing: 1.2
@@ -436,9 +435,10 @@ Scope {
                         LyricsWidget {
                             id: lyricsWidget
                             player: lockScreen.mprisRef.activePlayer
-                            anchors.bottom: visualizerContainer.top
-                            anchors.left: visualizerContainer.left
+                            anchors.bottom: parent.bottom
+                            anchors.left: songContainer.right
                             anchors.bottomMargin: 30
+                            anchors.leftMargin: 30
                             width: parent.width * 0.25
                             open: lockScreenOverlay.done && !lockScreen.unlocking
                         }
@@ -506,6 +506,7 @@ Scope {
                                     clip: true
                                     cursorDelegate: Item {}
                                     passwordCharacter: "■"
+                                    font.pixelSize: 24
                                     font.letterSpacing: 4
                                     echoMode: TextInput.Password
                                     readOnly: pam.active || !lockScreenOverlay.done

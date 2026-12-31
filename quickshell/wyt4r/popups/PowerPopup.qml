@@ -135,9 +135,10 @@ Scope {
                                 }
                             }
 
-                            Text {
+                            TextOutline {
                                 text: "\u2603\ufe0e"
-                                color: "#ffffff"
+                                color: "#000000"
+                                outlineColor: "#ffffff"
                                 font.family: "Monocraft"
                                 font.pixelSize: 25
                                 font.weight: 900
@@ -204,9 +205,10 @@ Scope {
                                 }
                             }
 
-                            Text {
+                            TextOutline {
                                 text: "\u2602\ufe0e"
-                                color: "#ffffff"
+                                color: "#000000"
+                                outlineColor: "#ffffff"
                                 font.family: "Monocraft"
                                 font.pixelSize: 25
                                 font.weight: 900
@@ -278,9 +280,10 @@ Scope {
                                 }
                             }
 
-                            Text {
+                            TextOutline {
                                 text: "\u2620"
-                                color: "#ffffff"
+                                color: "#000000"
+                                outlineColor: "#ffffff"
                                 font.family: "Monocraft"
                                 font.pixelSize: 26
                                 font.weight: 900
@@ -347,9 +350,10 @@ Scope {
                                 }
                             }
 
-                            Text {
+                            TextOutline {
                                 text: "\u21c4"
-                                color: "#ffffff"
+                                color: "#000000"
+                                outlineColor: "#ffffff"
                                 font.family: "Monocraft"
                                 font.pixelSize: 30
                                 font.weight: 900

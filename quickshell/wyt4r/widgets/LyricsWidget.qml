@@ -140,20 +140,21 @@ Column {
             readonly property int stagger: Math.max(0, Math.min(offset, 2))
             property real slide: -(lyrics.width + 60)
 
-            width: lyrics.width
+            width: lyrics.width - 8
             text: modelData.text || " "
             textFormat: Text.PlainText
             color: active ? "#ffffff" : Qt.darker("#ffffff", 1.2)
             font.family: "Monocraft"
             font.pixelSize: 18
             font.letterSpacing: 1.2
+            leftPadding: prefix.implicitWidth
             transformOrigin: Item.Left
             horizontalAlignment: Text.AlignLeft
             wrapMode: Text.Wrap
             scale: active ? 1 : 14 / 18
             opacity: offset >= 0 && offset <= 2 ? 1 : 0
             transform: Translate {
-                x: lyricLine.slide
+                x: lyricLine.slide + 4
             }
             states: State {
                 name: "shown"
@@ -195,6 +196,14 @@ Column {
                     }
                 }
             ]
+
+            TextOutline {
+                id: prefix
+                visible: lyricLine.modelData.text !== ""
+                text: "> "
+                color: lyricLine.color
+                font: lyricLine.font
+            }
 
             Behavior on scale {
                 NumberAnimation {

@@ -43,9 +43,9 @@ Item {
         anchors.centerIn: systemBg
         spacing: 10
 
-        Text {
+        TextOutline {
             text: "["
-            color: "#000000"
+            color: "#ffffff"
             font.family: "Monocraft"
             font.pixelSize: 16
             font.weight: 900
@@ -54,10 +54,10 @@ Item {
         Row {
             spacing: 10
 
-            Text {
+            TextOutline {
                 id: brightnessText
                 text: Icons.getBrightnessIcon(systemWidget.brightnessRef)
-                color: "#000000"
+                color: "#ffffff"
                 font.family: "Monocraft"
                 font.pixelSize: 15
                 font.weight: 900
@@ -66,10 +66,10 @@ Item {
                 }
             }
 
-            Text {
+            TextOutline {
                 id: networkText
                 text: systemWidget.networkRef.icon
-                color: "#000000"
+                color: "#ffffff"
                 font.family: "Monocraft"
                 font.pixelSize: 15
                 font.weight: 900
@@ -78,10 +78,10 @@ Item {
                 }
             }
 
-            Text {
+            TextOutline {
                 id: volumeText
                 text: systemWidget.volumeRef.muted ? "\u26CF\ufe0e" : Icons.getVolumeIcon(systemWidget.volumeRef)
-                color: "#000000"
+                color: "#ffffff"
                 font.family: "Monocraft"
                 font.pixelSize: 15
                 font.weight: 900
@@ -99,10 +99,10 @@ Item {
                 }
             }
 
-            Text {
+            TextOutline {
                 id: batteryText
                 text: Icons.getBatteryIcon(systemWidget.batteryRef)
-                color: "#000000"
+                color: "#ffffff"
                 font.family: "Monocraft"
                 font.pixelSize: 15
                 font.weight: 900
@@ -112,9 +112,9 @@ Item {
             }
         }
 
-        Text {
+        TextOutline {
             text: "]"
-            color: "#000000"
+            color: "#ffffff"
             font.family: "Monocraft"
             font.pixelSize: 16
             font.weight: 900

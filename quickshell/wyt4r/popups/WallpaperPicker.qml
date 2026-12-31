@@ -76,11 +76,12 @@ Scope {
             }
         }
 
-        Text {
+        TextOutline {
             id: tabText
             anchors.centerIn: tabBg
+            outlineColor: tab.selected ? "#ffffff" : "#000000"
             text: tab.label
-            color: tab.selected ? "#ffffff" : "#000000"
+            color: tab.selected ? "#000000" : "#ffffff"
             font.family: "Monocraft"
             font.pixelSize: 12
             font.weight: 900
@@ -305,13 +306,13 @@ Scope {
                 spacing: 8
 
                 Tab {
-                    label: "normal"
+                    label: "Normal"
                     selected: popup.category === "normal"
                     onClicked: popup.category = "normal"
                 }
 
                 Tab {
-                    label: "ascii"
+                    label: "Ascii"
                     selected: popup.category === "ascii"
                     onClicked: popup.category = "ascii"
                 }
@@ -376,11 +377,12 @@ Scope {
                     }
                 }
 
-                Text {
+                TextOutline {
                     id: gifText
                     anchors.centerIn: filterBg
-                    text: "animated"
-                    color: popup.animated ? "#ffffff" : "#000000"
+                    text: "Animated"
+                    color: popup.animated ? "#000000" : "#ffffff"
+                    outlineColor: popup.animated ? "#ffffff" : "#000000"
                     font.family: "Monocraft"
                     font.pixelSize: 12
                     font.weight: 900
@@ -400,20 +402,21 @@ Scope {
                 anchors.top: popupBg.top
                 anchors.topMargin: 10
                 anchors.rightMargin: 10
+                color: "#ffffff"
                 label: images.count + " image" + (images.count > 1 ? "s" : "")
                 shadowOffset: 4
                 bgOffset: 0
                 cursorShape: Qt.ArrowCursor
             }
 
-            Text {
+            TextOutline {
                 anchors.centerIn: popupBg
                 visible: !popup.showList
                 text: "Loading " + popup.loadedCount + "/" + images.count
                 font.family: "Monocraft"
                 font.pixelSize: 18
                 font.weight: 900
-                color: "#000000"
+                color: "#ffffff"
             }
 
             ListView {

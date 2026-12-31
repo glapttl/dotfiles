@@ -6,9 +6,9 @@ return {
         ui = {
           border = "single",
           icons = {
-            package_installed = "✓",
-            package_pending = "➜",
-            package_uninstalled = "✗",
+            package_installed = "\u{2714}\u{fe0e} ",
+            package_pending = "\u{2192}\u{fe0e} ",
+            package_uninstalled = "\u{274c}\u{fe0e}",
           },
         },
       })

@@ -66,9 +66,9 @@ Item {
         id: powerContent
         anchors.centerIn: powerBg
 
-        Text {
+        TextOutline {
             text: "\u2693\ufe0e"
-            color: "#000000"
+            color: "#ffffff"
             font.family: "Monocraft"
             font.pixelSize: 16
             font.weight: 900

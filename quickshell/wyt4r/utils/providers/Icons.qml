@@ -9,8 +9,10 @@ Singleton {
     function yOffset(glyph) {
         if (glyph === "\u26CF\ufe0e") {
             return -2;
-        } else if (glyph === "\u2601\ufe0e") {
-            return 2;
+        } else if (glyph === "\u2601\ufe0e" || glyph === "\u26c8\ufe0e") {
+            return 1;
+        } else if (glyph === "\u2604\ufe0e") {
+            return -1;
         }
 
         return -1;
@@ -50,7 +52,7 @@ Singleton {
         let brightness = brightnessRef.level;
 
         if (brightness > 60) {
-            return "\u2600\ufe0e";
+            return "\u2604\ufe0e";
         } else if (brightness > 30) {
             return "\u2601\ufe0e";
         } else {
