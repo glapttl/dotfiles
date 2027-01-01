@@ -113,6 +113,11 @@ window-rule {
 }
 
 window-rule {
+    match app-id=r#"com.metrolist.desktop$"#
+    open-maximized true
+}
+
+window-rule {
     match app-id=r#"firefox$"# title="^Library$"
     open-floating true
 }
