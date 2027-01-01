@@ -57,7 +57,7 @@ Scope {
             y: tab.bgOffset
             width: tab.width - wallpaperPicker.shadowSize
             height: tab.height - wallpaperPicker.shadowSize
-            color: tab.selected ? "#000000" : "#dddddd"
+            color: tab.selected ? "#000000" : "#ffffff"
             border.width: 2
             border.color: "#000000"
 
@@ -358,7 +358,7 @@ Scope {
                     y: filterMouseArea.pressed ? 2 : 0
                     width: filter.width - wallpaperPicker.shadowSize
                     height: filter.height - wallpaperPicker.shadowSize
-                    color: popup.animated ? "#000000" : "#dddddd"
+                    color: popup.animated ? "#000000" : "#ffffff"
                     border.width: 2
                     border.color: "#000000"
 

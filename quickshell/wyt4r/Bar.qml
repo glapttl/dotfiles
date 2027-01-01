@@ -15,7 +15,7 @@ PanelWindow {
     property bool overview: niri.overview.isOpen
     function hideContent() {
         slideIn.stop();
-        slide.y = -50;
+        slide.y = -bar.implicitHeight;
     }
     function showContent() {
         slideIn.restart();
@@ -26,8 +26,9 @@ PanelWindow {
     // qmllint disable unresolved-type missing-property
     margins.top: 14
     // qmllint enable unresolved-type missing-property
-    implicitHeight: 32 + shadowSize
+    implicitHeight: 32 + shadowSize + 6 + musicWidget.height + 10
     implicitWidth: 1350 + shadowSize
+    exclusiveZone: 32 + shadowSize
     color: "transparent"
     onOverviewChanged: {
         if (overview) {
@@ -73,6 +74,13 @@ PanelWindow {
             width: powerWidget.width
             height: powerWidget.height
         }
+
+        Region {
+            x: musicWidget.x
+            y: musicWidget.y
+            width: musicWidget.open ? musicWidget.width : 0
+            height: musicWidget.open ? musicWidget.height : 0
+        }
     }
 
     Niri {
@@ -96,7 +104,7 @@ PanelWindow {
     Item {
         id: content
         width: parent.width
-        height: parent.height
+        height: 32 + bar.shadowSize
         transform: Translate {
             id: slide
         }
@@ -105,7 +113,7 @@ PanelWindow {
             id: slideIn
             target: slide
             property: "y"
-            from: -50
+            from: -bar.implicitHeight
             to: 0
             duration: 500
             easing.type: Easing.OutCubic
@@ -116,9 +124,19 @@ PanelWindow {
             id: slideOut
             target: slide
             property: "y"
-            to: -50
+            to: -bar.implicitHeight
             duration: 500
             easing.type: Easing.InCubic
+        }
+
+        MusicWidget {
+            id: musicWidget
+            barColor: bar.barColor
+            shadowSize: bar.shadowSize
+            anchors.top: cavaWidget.bottom
+            anchors.topMargin: 6
+            anchors.horizontalCenter: cavaWidget.horizontalCenter
+            anchorHovered: cavaHover.hovered
         }
 
         ClockWidget {
@@ -126,7 +144,6 @@ PanelWindow {
             barColor: bar.barColor
             shadowSize: bar.shadowSize
             clockRef: clockSource
-
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             anchors.leftMargin: 10
@@ -137,7 +154,6 @@ PanelWindow {
             barColor: bar.barColor
             shadowSize: bar.shadowSize
             niriRef: niri
-
             anchors.left: clockWidget.right
             anchors.verticalCenter: clockWidget.verticalCenter
             anchors.leftMargin: 6
@@ -148,10 +164,13 @@ PanelWindow {
             barColor: bar.barColor
             shadowSize: bar.shadowSize
             cavaRef: Cava
-
             anchors.right: systemWidget.left
             anchors.verticalCenter: workspacesWidget.verticalCenter
             anchors.rightMargin: 6
+
+            HoverHandler {
+                id: cavaHover
+            }
         }
 
         SystemWidget {
@@ -162,7 +181,6 @@ PanelWindow {
             batteryRef: Power
             brightnessRef: Brightness
             networkRef: Network
-
             anchors.right: powerWidget.left
             anchors.verticalCenter: powerWidget.verticalCenter
             anchors.rightMargin: 6
@@ -172,7 +190,6 @@ PanelWindow {
             id: powerWidget
             barColor: bar.barColor
             shadowSize: bar.shadowSize
-
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             anchors.rightMargin: 10

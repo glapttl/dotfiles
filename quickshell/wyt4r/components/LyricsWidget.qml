@@ -124,15 +124,15 @@ Column {
     ListView {
         id: lyrics
         width: lyricsWidget.width
-        height: 200
+        height: 220
         clip: true
         interactive: false
         spacing: 6
         model: lyricsWidget.lines
         currentIndex: Math.max(lyricsWidget.current, 0)
         highlightRangeMode: ListView.StrictlyEnforceRange
-        preferredHighlightBegin: 36
-        preferredHighlightEnd: 72
+        preferredHighlightBegin: 72
+        preferredHighlightEnd: 108
         highlightMoveDuration: 350
         highlightMoveVelocity: -1
         delegate: TextOutline {
@@ -141,7 +141,7 @@ Column {
             required property var modelData
             readonly property bool active: index === lyricsWidget.current
             readonly property int offset: index - lyrics.currentIndex
-            readonly property int stagger: Math.max(0, Math.min(offset, 2))
+            readonly property int stagger: Math.max(0, Math.min(offset + 2, 4))
             property real slide: -(lyrics.width + 60)
 
             width: lyrics.width - 8
@@ -156,7 +156,7 @@ Column {
             horizontalAlignment: Text.AlignLeft
             wrapMode: Text.Wrap
             scale: active ? 1 : 14 / 20
-            opacity: offset >= 0 && offset <= 2 ? 1 : 0
+            opacity: offset >= -2 && offset <= 2 ? 1 : 0
             transform: Translate {
                 x: lyricLine.slide + 4
             }
@@ -189,7 +189,7 @@ Column {
 
                     SequentialAnimation {
                         PauseAnimation {
-                            duration: (2 - lyricLine.stagger) * 100
+                            duration: (4 - lyricLine.stagger) * 100
                         }
 
                         NumberAnimation {
@@ -246,7 +246,7 @@ Column {
 
     TextOutline {
         id: offsetText
-        property real slide: -(lyrics.width + 60)
+        property real slide: lyrics.height + 60
 
         topPadding: 10
         text: "Offset: " + (lyricsWidget.timeOffset > 0 ? "+" : "") + lyricsWidget.timeOffset.toFixed(1) + "s"
@@ -255,7 +255,7 @@ Column {
         font.pixelSize: 12
         font.letterSpacing: 1.2
         transform: Translate {
-            x: offsetText.slide + 4
+            y: offsetText.slide - 4
         }
         states: State {
             name: "shown"
@@ -271,7 +271,7 @@ Column {
 
                 SequentialAnimation {
                     PauseAnimation {
-                        duration: 200
+                        duration: 700
                     }
 
                     NumberAnimation {

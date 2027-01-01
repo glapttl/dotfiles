@@ -77,10 +77,11 @@ Scope {
     }
     component Label: TextOutline {
         property bool inverted: false
+        property int fontSize
 
         color: "#ffffff"
         font.family: "Monocraft"
-        font.pixelSize: 12
+        font.pixelSize: fontSize > 0 ? fontSize : 12
         font.letterSpacing: 1.2
     }
     component Toggle: Box {
@@ -123,7 +124,50 @@ Scope {
             }
         }
     }
-    component Bar: Box {
+    component GlitchLabel: Label {
+        id: glitch
+        readonly property string value: values[index].name ?? values[index] ?? ""
+        readonly property int size: values[index].size ?? 12
+        property var values: []
+        property bool running: false
+        property int index: 0
+        property int frames: 0
+        property real jitter: 0
+
+        text: value
+        fontSize: size
+        onValueChanged: text = value
+        transform: Translate {
+            x: glitch.jitter
+        }
+
+        Timer {
+            interval: glitch.frames > 0 ? 50 : 2000
+            running: glitch.running
+            repeat: true
+            onTriggered: {
+                if (glitch.frames === 0) {
+                    glitch.frames = 6;
+                    return;
+                }
+
+                glitch.frames--;
+
+                if (glitch.frames === 0) {
+                    glitch.index = (glitch.index + 1) % glitch.values.length;
+                    glitch.text = glitch.value;
+                    glitch.jitter = 0;
+                    return;
+                }
+
+                const noise = "#$%&@!?<>/\\=+*";
+
+                glitch.text = glitch.value.split("").map(c => Math.random() < 0.25 ? noise[Math.floor(Math.random() * noise.length)] : c).join("");
+                glitch.jitter = Math.random() * 6 - 3;
+            }
+        }
+    }
+    component Button: Box {
         id: bar
         property string label
         property real value: 0
@@ -258,18 +302,118 @@ Scope {
             }
 
             Box {
+                id: background
                 anchors.fill: parent
                 shadow: controlPanel.shadowSize
             }
 
             Column {
                 id: column
-                x: 15
-                y: 15
+                x: 16
+                y: 16
                 width: content.width - controlPanel.shadowSize - 30
                 spacing: 10
 
-                Bar {
+                Row {
+                    id: header
+                    spacing: 8
+
+                    Box {
+                        id: profile
+                        readonly property var names: [
+                            {
+                                name: "Wetar",
+                                size: 34
+                            },
+                            {
+                                name: "ウェタル",
+                                size: 28
+                            },
+                            {
+                                name: "W3t4r",
+                                size: 34
+                            },
+                            {
+                                name: "Wutar",
+                                size: 34
+                            }
+                        ]
+                        readonly property var traits: ["Unfotogenic", "Retarded", "JOAT", "Useless"]
+
+                        width: profileImage.x + profileImage.width + 142 + shadow
+                        height: 80 + shadow
+                        shadow: controlPanel.shadowSize
+
+                        Item {
+                            id: profileContent
+                            width: profileImage.width + profileText.width + 24 + profile.shadow
+                            height: parent.height
+
+                            Image {
+                                id: profileImage
+                                x: 8
+                                y: 8
+                                width: 64
+                                height: 64
+                                sourceSize: Qt.size(128, 128)
+                                fillMode: Image.PreserveAspectCrop
+                                source: Qt.resolvedUrl("../assets/profil.png")
+                            }
+
+                            Rectangle {
+                                anchors.fill: profileImage
+                                color: "transparent"
+                                border.width: 2
+                                border.color: "#000000"
+                            }
+
+                            Column {
+                                id: profileText
+                                anchors.left: profileImage.right
+                                anchors.leftMargin: 12
+                                anchors.verticalCenter: profileImage.verticalCenter
+                                spacing: 8
+
+                                TextMetrics {
+                                    id: nameMetrics
+                                    font.family: profileName.font.family
+                                    font.pixelSize: 36
+                                    text: profileName.text
+                                }
+
+                                GlitchLabel {
+                                    id: profileName
+                                    values: profile.names
+                                    fontSizeMode: Text.HorizontalFit
+                                    running: popup.open
+                                }
+
+                                GlitchLabel {
+                                    values: profile.traits
+                                    color: Qt.darker("#ffffff", 1.2)
+                                    fontSizeMode: Text.HorizontalFit
+                                    running: popup.open
+                                }
+                            }
+                        }
+                    }
+
+                    Item {
+                        id: logo
+                        width: column.width - profile.width - header.spacing
+                        height: 80
+
+                        Image {
+                            id: logoImage
+                            anchors.fill: parent
+                            fillMode: Image.PreserveAspectCrop
+                            source: Qt.resolvedUrl("../assets/logo.png")
+                            mipmap: true
+                        }
+                    }
+                }
+
+                Button {
                     width: column.width
                     shadow: controlPanel.shadowSize
                     label: Volume.muted ? "Muted" : "Volume"
@@ -277,7 +421,7 @@ Scope {
                     onMoved: volume => Volume.changeVolume(volume - Volume.level)
                 }
 
-                Bar {
+                Button {
                     width: column.width
                     shadow: controlPanel.shadowSize
                     label: "Brightness"

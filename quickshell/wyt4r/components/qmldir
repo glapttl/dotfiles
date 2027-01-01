@@ -4,3 +4,5 @@ SystemMessages 1.0 SystemMessages.qml
 TextOutline 1.0 TextOutline.qml
 ImageCell 1.0 ImageCell.qml
 ShaderAtlas 1.0 ShaderAtlas.qml
+MusicWidget 1.0 MusicWidget.qml
+LyricsWidget 1.0 LyricsWidget.qml

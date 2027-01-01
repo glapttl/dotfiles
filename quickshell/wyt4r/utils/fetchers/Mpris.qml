@@ -13,6 +13,6 @@ Singleton {
             return !ignoredBrowsers.some(browser => info.includes(browser));
         });
 
-        return players.length > 0 ? players[0] : null;
+        return players.find(player => player.isPlaying) ?? players[0] ?? null;
     }
 }

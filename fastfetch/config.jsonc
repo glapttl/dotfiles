@@ -93,11 +93,6 @@
       "format": "{capacity} [{status}]",
       "keyColor": "white"
     },
-    "break",
-    {
-      "type": "colors",
-      "symbol": "square",
-      "paddingLeft": 2
-    }
+    "break"
   ]
 }

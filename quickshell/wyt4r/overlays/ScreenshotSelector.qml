@@ -9,20 +9,21 @@ import "../components"
 Scope {
     id: screenshotSelector
     property bool active: false
-    property string geometry: ""
-    property string fileName: Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss") + ".png"
+    property string fileName: ""
 
     IpcHandler {
         target: "shot"
         function start(): void {
-            screenshotSelector.active = true;
+            if (!screenshotSelector.active) {
+                grab.running = true;
+            }
         }
     }
 
-    Timer {
-        id: capture
-        interval: 200
-        onTriggered: Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/Pictures/Screenshots\"; f=\"$HOME/Pictures/Screenshots/$2\"; grim -g \"$1\" \"$f\" && wl-copy < \"$f\" && notify-send \"Screenshot Captured\" \"Screenshot saved as $3\"", "sh", screenshotSelector.geometry, screenshotSelector.fileName, screenshotSelector.fileName])
+    Process {
+        id: grab
+        command: ["sh", "-c", "for o; do grim -l 1 -o \"$o\" \"/tmp/screenshot-$o.png\" || exit 1; done", "sh", ...Quickshell.screens.map(s => s.name)]
+        onExited: code => screenshotSelector.active = code === 0
     }
 
     Variants {
@@ -49,6 +50,13 @@ Scope {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
             color: "transparent"
             onVisibleChanged: from = to = Qt.point(0, 0)
+
+            Image {
+                id: frozen
+                anchors.fill: parent
+                cache: false
+                source: screenshotSelector.active ? "file:///tmp/screenshot-" + screenshotContainer.modelData.name + ".png" : ""
+            }
 
             Rectangle {
                 color: "#88000000"
@@ -211,9 +219,12 @@ Scope {
                         return;
                     }
 
-                    screenshotSelector.geometry = (screenshotContainer.screen.x + screenshotContainer.sx) + "," + (screenshotContainer.screen.y + screenshotContainer.sy) + " " + screenshotContainer.sw + "x" + screenshotContainer.sh;
+                    const size = frozen.implicitWidth / screenshotContainer.width;
+                    const area = Math.round(screenshotContainer.sw * size) + "x" + Math.round(screenshotContainer.sh * size) + "+" + Math.round(screenshotContainer.sx * size) + "+" + Math.round(screenshotContainer.sy * size);
+
+                    screenshotSelector.fileName = Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss") + ".png";
+                    Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/Pictures/Screenshots\"; f=\"$HOME/Pictures/Screenshots/$3\"; magick \"$1\" -crop \"$2\" +repage \"$f\" && wl-copy < \"$f\" && notify-send \"Screenshot Captured\" \"Screenshot saved as $3\"", "sh", "/tmp/screenshot-" + screenshotContainer.modelData.name + ".png", area, screenshotSelector.fileName]);
                     screenshotSelector.active = false;
-                    capture.start();
                 }
             }
         }

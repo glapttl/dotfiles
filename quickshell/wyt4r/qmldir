@@ -12,12 +12,13 @@ SystemMessages 1.0 components/SystemMessages.qml
 ImageCell 1.0 components/ImageCell.qml
 ShaderAtlas 1.0 components/ShaderAtlas.qml
 TextOutline 1.0 components/TextOutline.qml
+MusicWidget 1.0 components/MusicWidget.qml
+LyricsWidget 1.0 components/LyricsWidget.qml
 ClockWidget 1.0 widgets/ClockWidget.qml
 WorkspacesWidget 1.0 widgets/WorkspacesWidget.qml
 CavaWidget 1.0 widgets/CavaWidget.qml
 SystemWidget 1.0 widgets/SystemWidget.qml
 PowerWidget 1.0 widgets/PowerWidget.qml
-LyricsWidget 1.0 widgets/LyricsWidget.qml
 PowerPopup 1.0 popups/PowerPopup.qml
 ControlPanel 1.0 popups/ControlPanel.qml
 WallpaperPicker 1.0 popups/WallpaperPicker.qml

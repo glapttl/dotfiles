@@ -339,6 +339,7 @@ Scope {
 
                                 BarShadow {
                                     id: songArtShadow
+                                    visible: songArt.status === Image.Ready
                                     shadowOffsetX: songArt.x + 6
                                     shadowOffsetY: songArt.y + 6
                                     barColor: songArt.status !== Image.Ready ? "#ffffff" : quantizer.colors.length > 0 ? quantizer.colors[0] : (songArtContainer.colorsCache[songArt.source] ?? "transparent")
@@ -374,6 +375,14 @@ Scope {
                                             }
                                         }
                                     }
+                                }
+
+                                Image {
+                                    anchors.fill: songArt
+                                    source: Qt.resolvedUrl("../assets/album.png")
+                                    fillMode: Image.PreserveAspectCrop
+                                    clip: true
+                                    visible: songArt.status !== Image.Ready
                                 }
 
                                 Rectangle {
