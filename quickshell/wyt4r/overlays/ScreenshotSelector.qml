@@ -125,19 +125,11 @@ Scope {
                             id: frameBorder
                             required property var modelData
 
-                            opacity: screenshotContainer.sw > 50 && screenshotContainer.sh > 50 ? 1.0 : 0.0
-                            visible: opacity
+                            visible: screenshotContainer.sw > 20 && screenshotContainer.sh > 20
                             anchors.top: frameBorder.modelData.top ? parent.top : undefined
                             anchors.bottom: !frameBorder.modelData.top ? parent.bottom : undefined
                             anchors.left: frameBorder.modelData.left ? parent.left : undefined
                             anchors.right: !frameBorder.modelData.left ? parent.right : undefined
-
-                            Behavior on opacity {
-                                NumberAnimation {
-                                    duration: 250
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
 
                             Rectangle {
                                 anchors.top: frameBorder.modelData.top ? parent.top : undefined
