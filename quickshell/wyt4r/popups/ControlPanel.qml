@@ -11,11 +11,13 @@ import "../utils/fetchers"
 Scope {
     id: controlPanel
     readonly property bool wifiOn: wifiSettle.running ? wifiTarget : Networking.wifiEnabled
+    readonly property bool recording: recorder.running
     property real shadowSize
     property color barColor
     property var notifications
     property var weeks: []
     property string total: "calculating..."
+    property string recordFile: ""
     property bool wifiTarget: false
     component Box: Item {
         id: box
@@ -89,7 +91,7 @@ Scope {
 
         height: 36 + shadow
         fill: toggle.active || area.containsMouse ? "#000000" : "#ffffff"
-        push: area.pressed ? 2 : 0
+        push: area.pressed || toggle.active ? 2 : 0
 
         Behavior on fill {
             ColorAnimation {
@@ -158,6 +160,13 @@ Scope {
                 onPositionChanged: mouse => set(mouse.x)
             }
         }
+    }
+
+    Process {
+        id: recorder
+        command: ["sh", "-c", "mkdir -p \"$HOME/Videos\" && exec wf-recorder -c libx264 -x yuv420p " + "-F \"scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p\" " + "-p color_range=tv -p colorspace=bt709 -p color_primaries=bt709 -p color_trc=bt709 " + "-p crf=18 --audio=\"$(pactl get-default-sink).monitor\" -f \"$1\"", "sh", controlPanel.recordFile]
+        onStarted: Quickshell.execDetached(["notify-send", "Screen Recorder", "Recording started"])
+        onExited: code => Quickshell.execDetached(["notify-send", "Screen Recorder", code === 0 ? "Recording saved as " + controlPanel.recordFile : "Failed to record"])
     }
 
     IpcHandler {
@@ -235,7 +244,8 @@ Scope {
             }
 
             Timer {
-                interval: 6000
+                id: closeTimer
+                interval: 4000
                 running: popup.open && !contentHover.hovered
                 onTriggered: popup.open = false
             }
@@ -279,22 +289,26 @@ Scope {
                     spacing: 10
 
                     Repeater {
-                        model: ["Wi-Fi", "Dismiss", "Mute"]
+                        model: ["Wi-Fi", "Record", "Mute"]
                         delegate: Toggle {
                             required property string modelData
 
                             width: (column.width - 20) / 3
                             shadow: controlPanel.shadowSize
                             label: modelData
-                            active: modelData === "Wi-Fi" ? controlPanel.wifiOn : modelData === "Mute" && Volume.muted
+                            active: modelData === "Wi-Fi" ? controlPanel.wifiOn : modelData === "Record" ? controlPanel.recording : modelData === "Mute" && Volume.muted
                             onClicked: {
                                 if (modelData === "Wi-Fi") {
                                     controlPanel.wifiTarget = !controlPanel.wifiOn;
                                     wifiSettle.restart();
                                     Networking.wifiEnabled = controlPanel.wifiTarget;
-                                } else if (modelData === "Dismiss") {
-                                    controlPanel.notifications?.dismissAll();
-                                    Quickshell.execDetached(["sh", "-c", "notify-send \"Clear Notifications\" \"All notifications have been cleared\""]);
+                                } else if (modelData === "Record") {
+                                    if (recorder.running) {
+                                        recorder.signal(2);
+                                    } else {
+                                        controlPanel.recordFile = Quickshell.env("HOME") + "/Videos/recorded-" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_hh-mm-ss") + ".mp4";
+                                        recorder.running = true;
+                                    }
                                 } else {
                                     Volume.toggleMute();
                                 }

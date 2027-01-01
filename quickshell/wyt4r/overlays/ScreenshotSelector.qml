@@ -29,7 +29,7 @@ Scope {
         model: Quickshell.screens
 
         PanelWindow {
-            id: win
+            id: screenshotContainer
             required property var modelData
             readonly property int sx: Math.round(Math.min(from.x, to.x))
             readonly property int sy: Math.round(Math.min(from.y, to.y))
@@ -53,29 +53,29 @@ Scope {
             Rectangle {
                 color: "#88000000"
                 width: parent.width
-                height: win.sy
+                height: screenshotContainer.sy
             }
 
             Rectangle {
                 color: "#88000000"
-                y: win.sy + win.sh
+                y: screenshotContainer.sy + screenshotContainer.sh
                 width: parent.width
                 height: parent.height - y
             }
 
             Rectangle {
                 color: "#88000000"
-                y: win.sy
-                width: win.sx
-                height: win.sh
+                y: screenshotContainer.sy
+                width: screenshotContainer.sx
+                height: screenshotContainer.sh
             }
 
             Rectangle {
                 color: "#88000000"
-                x: win.sx + win.sw
-                y: win.sy
+                x: screenshotContainer.sx + screenshotContainer.sw
+                y: screenshotContainer.sy
                 width: parent.width - x
-                height: win.sh
+                height: screenshotContainer.sh
             }
 
             Rectangle {
@@ -84,11 +84,11 @@ Scope {
                 readonly property int bThick: 6
                 readonly property int pad: 2
 
-                visible: win.sw > 0 && win.sh > 0
-                x: win.sx - (2 + pad)
-                y: win.sy - (2 + pad)
-                width: win.sw + (2 + pad) * 2
-                height: win.sh + (2 + pad) * 2
+                visible: screenshotContainer.sw > 0 && screenshotContainer.sh > 0
+                x: screenshotContainer.sx - (2 + pad)
+                y: screenshotContainer.sy - (2 + pad)
+                width: screenshotContainer.sw + (2 + pad) * 2
+                height: screenshotContainer.sh + (2 + pad) * 2
                 color: "transparent"
                 border.width: 2 + (pad * 2)
                 border.color: "#000000"
@@ -101,172 +101,125 @@ Scope {
                     border.width: 2
                     border.color: "#ffffff"
 
-                    Rectangle {
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        width: selectionBorder.bLen + selectionBorder.pad
-                        height: selectionBorder.bThick + selectionBorder.pad
-                        color: "#000000"
-                    }
+                    Repeater {
+                        model: [
+                            {
+                                top: true,
+                                left: true
+                            },
+                            {
+                                top: true,
+                                left: false
+                            },
+                            {
+                                top: false,
+                                left: true
+                            },
+                            {
+                                top: false,
+                                left: false
+                            }
+                        ]
 
-                    Rectangle {
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        width: selectionBorder.bThick + selectionBorder.pad
-                        height: selectionBorder.bLen + selectionBorder.pad
-                        color: "#000000"
-                    }
+                        Item {
+                            id: frameBorder
+                            required property var modelData
 
-                    Rectangle {
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        width: selectionBorder.bLen + selectionBorder.pad
-                        height: selectionBorder.bThick + selectionBorder.pad
-                        color: "#000000"
-                    }
+                            opacity: screenshotContainer.sw > 50 && screenshotContainer.sh > 50 ? 1.0 : 0.0
+                            visible: opacity
+                            anchors.top: frameBorder.modelData.top ? parent.top : undefined
+                            anchors.bottom: !frameBorder.modelData.top ? parent.bottom : undefined
+                            anchors.left: frameBorder.modelData.left ? parent.left : undefined
+                            anchors.right: !frameBorder.modelData.left ? parent.right : undefined
 
-                    Rectangle {
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        width: selectionBorder.bThick + selectionBorder.pad
-                        height: selectionBorder.bLen + selectionBorder.pad
-                        color: "#000000"
-                    }
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 250
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
 
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        width: selectionBorder.bLen + selectionBorder.pad
-                        height: selectionBorder.bThick + selectionBorder.pad
-                        color: "#000000"
-                    }
+                            Rectangle {
+                                anchors.top: frameBorder.modelData.top ? parent.top : undefined
+                                anchors.bottom: !frameBorder.modelData.top ? parent.bottom : undefined
+                                anchors.left: frameBorder.modelData.left ? parent.left : undefined
+                                anchors.right: !frameBorder.modelData.left ? parent.right : undefined
+                                width: selectionBorder.bLen + selectionBorder.pad
+                                height: selectionBorder.bThick + selectionBorder.pad
+                                color: "#000000"
+                            }
 
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        width: selectionBorder.bThick + selectionBorder.pad
-                        height: selectionBorder.bLen + selectionBorder.pad
-                        color: "#000000"
-                    }
+                            Rectangle {
+                                anchors.top: frameBorder.modelData.top ? parent.top : undefined
+                                anchors.bottom: !frameBorder.modelData.top ? parent.bottom : undefined
+                                anchors.left: frameBorder.modelData.left ? parent.left : undefined
+                                anchors.right: !frameBorder.modelData.left ? parent.right : undefined
+                                width: selectionBorder.bThick + selectionBorder.pad
+                                height: selectionBorder.bLen + selectionBorder.pad
+                                color: "#000000"
+                            }
 
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        anchors.right: parent.right
-                        width: selectionBorder.bLen + selectionBorder.pad
-                        height: selectionBorder.bThick + selectionBorder.pad
-                        color: "#000000"
-                    }
+                            Rectangle {
+                                anchors.top: frameBorder.modelData.top ? parent.top : undefined
+                                anchors.bottom: !frameBorder.modelData.top ? parent.bottom : undefined
+                                anchors.left: frameBorder.modelData.left ? parent.left : undefined
+                                anchors.right: !frameBorder.modelData.left ? parent.right : undefined
+                                width: selectionBorder.bLen
+                                height: selectionBorder.bThick
+                                color: "#ffffff"
+                            }
 
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        anchors.right: parent.right
-                        width: selectionBorder.bThick + selectionBorder.pad
-                        height: selectionBorder.bLen + selectionBorder.pad
-                        color: "#000000"
-                    }
-
-                    Rectangle {
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        width: selectionBorder.bLen
-                        height: selectionBorder.bThick
-                        color: "#ffffff"
-                    }
-
-                    Rectangle {
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        width: selectionBorder.bThick
-                        height: selectionBorder.bLen
-                        color: "#ffffff"
-                    }
-
-                    Rectangle {
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        width: selectionBorder.bLen
-                        height: selectionBorder.bThick
-                        color: "#ffffff"
-                    }
-
-                    Rectangle {
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        width: selectionBorder.bThick
-                        height: selectionBorder.bLen
-                        color: "#ffffff"
-                    }
-
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        width: selectionBorder.bLen
-                        height: selectionBorder.bThick
-                        color: "#ffffff"
-                    }
-
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        width: selectionBorder.bThick
-                        height: selectionBorder.bLen
-                        color: "#ffffff"
-                    }
-
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        anchors.right: parent.right
-                        width: selectionBorder.bLen
-                        height: selectionBorder.bThick
-                        color: "#ffffff"
-                    }
-
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        anchors.right: parent.right
-                        width: selectionBorder.bThick
-                        height: selectionBorder.bLen
-                        color: "#ffffff"
+                            Rectangle {
+                                anchors.top: frameBorder.modelData.top ? parent.top : undefined
+                                anchors.bottom: !frameBorder.modelData.top ? parent.bottom : undefined
+                                anchors.left: frameBorder.modelData.left ? parent.left : undefined
+                                anchors.right: !frameBorder.modelData.left ? parent.right : undefined
+                                width: selectionBorder.bThick
+                                height: selectionBorder.bLen
+                                color: "#ffffff"
+                            }
+                        }
                     }
                 }
             }
 
             TextOutline {
-                visible: win.sw > 0
-                x: win.sx
-                y: Math.max(0, win.sy - 22)
-                text: win.sw + " x " + win.sh
+                visible: screenshotContainer.sw > 0
+                x: screenshotContainer.sx
+                y: Math.max(0, screenshotContainer.sy - 22)
+                text: screenshotContainer.sw + " x " + screenshotContainer.sh
                 color: "#ffffff"
                 font.family: "Monocraft"
                 font.pixelSize: 14
             }
 
             MouseArea {
+                id: screenshotMouse
                 anchors.fill: parent
-                cursorShape: Qt.CrossCursor
+                hoverEnabled: true
+                cursorShape: Qt.SizeAllCursor
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 Keys.onEscapePressed: screenshotSelector.active = false
                 focus: true
-
                 onPressed: event => {
                     if (event.button === Qt.RightButton) {
                         screenshotSelector.active = false;
                         return;
                     }
 
-                    win.from = win.to = Qt.point(event.x, event.y);
+                    screenshotContainer.from = screenshotContainer.to = Qt.point(event.x, event.y);
                 }
                 onPositionChanged: event => {
                     if (pressedButtons & Qt.LeftButton) {
-                        win.to = Qt.point(Math.max(0, Math.min(width, event.x)), Math.max(0, Math.min(height, event.y)));
+                        screenshotContainer.to = Qt.point(Math.max(0, Math.min(width, event.x)), Math.max(0, Math.min(height, event.y)));
                     }
                 }
                 onReleased: event => {
-                    if (event.button !== Qt.LeftButton || win.sw < 5 || win.sh < 5) {
+                    if (event.button !== Qt.LeftButton || screenshotContainer.sw < 5 || screenshotContainer.sh < 5) {
                         return;
                     }
 
-                    screenshotSelector.geometry = (win.screen.x + win.sx) + "," + (win.screen.y + win.sy) + " " + win.sw + "x" + win.sh;
+                    screenshotSelector.geometry = (screenshotContainer.screen.x + screenshotContainer.sx) + "," + (screenshotContainer.screen.y + screenshotContainer.sy) + " " + screenshotContainer.sw + "x" + screenshotContainer.sh;
                     screenshotSelector.active = false;
                     capture.start();
                 }

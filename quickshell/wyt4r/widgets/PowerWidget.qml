@@ -85,7 +85,8 @@ Item {
     }
 
     Timer {
-        interval: 6000
+        id: closeTimer
+        interval: 4000
         running: powerPopup.open && !powerMouseArea.containsMouse && !powerPopup.hovered
         onTriggered: powerPopup.open = false
     }

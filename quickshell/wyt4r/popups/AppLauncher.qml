@@ -86,7 +86,7 @@ Scope {
 
             Timer {
                 id: closeTimer
-                interval: 6000
+                interval: 4000
                 running: popup.open && !contentHover.hovered
                 onTriggered: popup.open = false
             }

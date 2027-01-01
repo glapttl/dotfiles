@@ -35,7 +35,8 @@ PopupWindow {
     }
 
     Timer {
-        interval: 6000
+        id: closeTimer
+        interval: 4000
         running: noticePopup.open && !popupContentHover.hovered
         onTriggered: noticePopup.open = false
     }

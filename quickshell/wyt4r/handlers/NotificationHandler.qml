@@ -177,7 +177,8 @@ Scope {
                     }
 
                     Timer {
-                        interval: 6000
+                        id: closeTimer
+                        interval: 4000
                         running: !notificationMouseArea.containsMouse
                         onTriggered: card.close(false)
                     }
