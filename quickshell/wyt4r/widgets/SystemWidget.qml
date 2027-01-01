@@ -34,9 +34,23 @@ Item {
         id: systemBg
         width: parent.width - systemWidget.shadowSize
         height: parent.height - systemWidget.shadowSize
-        color: systemWidget.barColor
+        color: systemMouseArea.containsMouse ? Qt.darker(systemWidget.barColor, 1.2) : systemWidget.barColor
         border.width: 2
         border.color: "#000000"
+
+        Behavior on color {
+            ColorAnimation {
+                duration: 100
+            }
+        }
+    }
+
+    MouseArea {
+        id: systemMouseArea
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: Quickshell.execDetached(["sh", "-c", "qs -c wyt4r ipc call control toggle"])
     }
 
     RowLayout {
@@ -88,22 +102,6 @@ Item {
                 font.weight: 900
                 transform: Translate {
                     y: Icons.yOffset(volumeText.text)
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    onClicked: function (mouseEvent) {
-                        if (mouseEvent.button === Qt.LeftButton) {
-                            systemWidget.volumeRef.toggleMute();
-                        } else if (mouseEvent.button === Qt.RightButton) {
-                            Quickshell.execDetached(["sh", "-c", "qs -c wyt4r ipc call control toggle"]);
-                        }
-                    }
-                    onWheel: wheel => {
-                        systemWidget.volumeRef.changeVolume(wheel.angleDelta.y > 0 ? 0.05 : -0.05);
-                    }
                 }
             }
 

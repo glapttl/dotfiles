@@ -32,6 +32,12 @@ Item {
         color: cavaMouseArea.containsMouse ? Qt.darker(cavaWidget.barColor, 1.2) : cavaWidget.barColor
         border.width: 2
         border.color: "#000000"
+
+        Behavior on color {
+            ColorAnimation {
+                duration: 100
+            }
+        }
     }
 
     MouseArea {
