@@ -22,6 +22,20 @@ Column {
         current = -1;
 
         if (!key) {
+            lines = [
+                {
+                    time: 0,
+                    text: "No lyrics"
+                },
+                {
+                    time: 5,
+                    text: "Are you still here?"
+                },
+                {
+                    time: 10,
+                    text: "Please do not go"
+                }
+            ];
             return;
         }
 
@@ -51,7 +65,24 @@ Column {
                     });
                 }
 
-                lyricsWidget.lines = parsed;
+                if (delay.running) {
+                    return;
+                }
+
+                lyricsWidget.lines = parsed.length ? parsed : [
+                    {
+                        time: 0,
+                        text: "No lyrics"
+                    },
+                    {
+                        time: 5,
+                        text: "Are you still here?"
+                    },
+                    {
+                        time: 10,
+                        text: "Please do not go"
+                    }
+                ];
             }
         }
     }
