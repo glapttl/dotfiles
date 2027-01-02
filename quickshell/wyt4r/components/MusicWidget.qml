@@ -5,11 +5,13 @@ import "../utils/fetchers"
 Item {
     id: musicWidget
     readonly property var player: Mpris.activePlayer
-    readonly property bool wanted: anchorHovered || contentHover.hovered
     property real shadowSize
     property color barColor
-    property bool anchorHovered: false
     property bool open: false
+    function popup() {
+        open = true;
+        closeTimer.restart();
+    }
 
     visible: opacity > 0
     opacity: open ? 1 : 0
@@ -17,14 +19,6 @@ Item {
     transformOrigin: Item.Top
     width: 340 + shadowSize
     height: 96 + shadowSize
-    onWantedChanged: {
-        if (wanted) {
-            closeTimer.stop();
-            open = true;
-        } else {
-            closeTimer.restart();
-        }
-    }
 
     Behavior on opacity {
         NumberAnimation {
@@ -41,7 +35,7 @@ Item {
 
     Timer {
         id: closeTimer
-        interval: 500
+        interval: 4000
         onTriggered: musicWidget.open = false
     }
 
@@ -65,6 +59,7 @@ Item {
 
         HoverHandler {
             id: contentHover
+            onHoveredChanged: hovered ? closeTimer.stop() : closeTimer.restart()
         }
 
         Image {

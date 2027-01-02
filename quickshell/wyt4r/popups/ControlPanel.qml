@@ -336,9 +336,13 @@ Scope {
                             {
                                 name: "Wutar",
                                 size: 34
-                            }
+                              },
+                              {
+                                name: "Уэтар",
+                                size: 34
+                              }
                         ]
-                        readonly property var traits: ["Unfotogenic", "Retarded", "JOAT", "Useless", "Dumbass"]
+                        readonly property var traits: ["Unfotogenic", "Retarded", "JOAT", "Useless", "Dumbass", "Unwanted"]
 
                         width: profileImage.x + profileImage.width + 22 + 118 + shadow
                         height: 80 + shadow

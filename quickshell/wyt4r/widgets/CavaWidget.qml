@@ -10,6 +10,7 @@ Item {
     property real shadowSize
     property color barColor
     property var cavaRef
+    signal openMusic
 
     width: cavaContent.implicitWidth + 16 + shadowSize
     height: 32 + shadowSize
@@ -47,6 +48,12 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
         onClicked: event => {
+            if (event.button === Qt.LeftButton) {
+                cavaWidget.openMusic();
+
+                return;
+            }
+
             const player = Mpris.activePlayer;
 
             if (!player) {

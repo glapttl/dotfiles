@@ -136,7 +136,6 @@ PanelWindow {
             anchors.top: cavaWidget.bottom
             anchors.topMargin: 6
             anchors.horizontalCenter: cavaWidget.horizontalCenter
-            anchorHovered: cavaHover.hovered
         }
 
         ClockWidget {
@@ -167,10 +166,7 @@ PanelWindow {
             anchors.right: systemWidget.left
             anchors.verticalCenter: workspacesWidget.verticalCenter
             anchors.rightMargin: 6
-
-            HoverHandler {
-                id: cavaHover
-            }
+            onOpenMusic: musicWidget.popup()
         }
 
         SystemWidget {
